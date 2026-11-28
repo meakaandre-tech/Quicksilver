@@ -17,6 +17,7 @@ draws). New and changed, all in `ci/far-compare.py` and `ci/far-limits.json`:
   and views of real land differ from run to run (up to 4-11%); rain and thunder shots hold the weather's own streaks
   (22-29%, limits 44-59%: they check little beyond that the shot was taken; the checkerboard and seam checks look at those
   views more closely).
+- **Core `lights.far*` after a fresh core world:** the references and the first three samples (0, 0.47, 0.40%) came from the branch's cached core world. Main's full run 46168403057 had no cached core world in either attempt (the cache key changed with the pack lock; the second attempt found no cache although the first saved one) and generated it afresh: its trees and features land in another order, and far terrain near the band is made from those real chunks, so `lights.far` read 5.37 and 5.49% (`far_mark` 5.15 and 5.07%; the off view 6.8-7.0%, within its 22.6%). Re-collected by the rule as vanilla-only noise: `lights.far` and `far_real` **10.979%**, `far_mark` **10.3%** (were 0.942%).
 - **Seam with cliffs** (`far_cliff`, `far_amplified`): against the same view at render distance 12 with far terrain off
   (`_truth`): per screen column the far shot's step across the band's edges may exceed the truth's at the same rows by at
   most 2x the picture's own change + 4, and at most 0.5% of the band's strip may be gaps (the fog's colour where the truth

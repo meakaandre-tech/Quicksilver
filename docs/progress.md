@@ -68,7 +68,7 @@ push the tag `v1.0.0` on a green main (after R2).
 
 **Package 12c** (far terrain, round two: cheaper, further, disk and seen-chunks caches, a better look, the cliff seam,
 underground, pixel art over far terrain, a much wider far suite): see "Package 12c" below, "Decisions for Andre" there.
-Squash-merged into main 2026-11-28 (branch full run 46162284047 green).
+Squash-merged into main 2026-11-28 (branch full run 46162284047 green); main's run 46168403057 failed only `lights.far*` in a freshly generated core world, re-collected on branch `package-12c-limits` (decision 23).
 
 **Still to do, in order:** R2 (laptop bench,
 `docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
@@ -253,6 +253,7 @@ under Far terrain, each with a tooltip: Far cache and Seen chunks (on, in no pre
 20. **Vulkan's pixel art island has its own limit** (`spawn.pixel_island.vulkan`), re-collected by the rule: samples 0.0029 and 0.002 in this package's full runs and 0.0049 in release prep's: **0.01%** (still below one missing flower, 0.011%); the other profiles keep 0.004%. Switch: `ci/pixel-art-limits.json`.
 21. **A far tile waiting for its remake keeps covering the real sections past the band** (its last mesh is still drawn), so they no longer pop in for the frames each arriving real chunk's remake takes (full run 46157031656 caught real mushrooms at the band's edge drawn in one run and covered in the reference). Alternative: cover only over tiles with no real chunk waiting (12c's first cut). Switch: `FarTiles.markDirty`.
 22. **The flight's heap check reads the heap's floor** (lowest reading after GC), not medians of three readings of the GC saw. Alternative: the medians (read 438 to 941 MB with the floor flat). Switch: `ci/far-compare.py` (flight_checks).
+23. **Core `lights.far*` limits re-collected after main generated a fresh core world** (10.979%, far_mark 10.3%; were 0.942% from the branch's cached world): far terrain near the band is made from the world's real chunks, which a fresh world places in another order. Alternative: keep the core world in a cache main always finds (or commit it) and tighten back to ~1%. Switch: `ci/far-limits.json` (core).
 
 ## Release prep (2026-11-27, branch `release-prep`)
 
