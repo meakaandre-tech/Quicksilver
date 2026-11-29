@@ -5,6 +5,7 @@
 # scene with Quicksilver. The bench's mesher.serverAware block shows whether meshing backed off while the server was
 # behind and kept a thread meshing; ci/compare.py checks it.
 set +e
+bash ci/maven-mirror.sh  # Maven Central through Google's mirror (CI only; ci/maven-mirror.gradle)
 root=$PWD
 OUT=${OUT:-/tmp/out}
 BENCH_SECONDS=${BENCH_SECONDS:-20}

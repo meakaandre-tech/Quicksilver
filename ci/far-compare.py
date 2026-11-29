@@ -177,7 +177,37 @@ def seam_truth(shot, mark, truth, off):
 
 
 # package 12c: shots taken for a check only (no stored reference)
-CHECK_ONLY = {"far/far_land.pixel_old", "far/far_land.pixel_rain_old"}
+CHECK_ONLY = {"far/far_land.pixel_old", "far/far_land.pixel_rain_old",
+              # 12c follow-up: the build at the band's end, checked by its pixels (build_check)
+              "core/lights.build", "core/lights.build_all"}
+# 12c follow-up: a hollow magenta box past the band's end (core lights): with far terrain on at least BUILD_MIN pixels of
+# its lit faces (88 to 94 in run 46210886529), and with 12c's rule (ci.far-cover-all) at most BUILD_ALL_MAX of that (0
+# there: the check can fail). A truth shot at render distance 12 was dropped: its meshing outlasted the upload wait in
+# every Quicksilver profile of run 46214627320 (the mesher check meshes each section twice)
+BUILD_MIN = 40
+BUILD_ALL_MAX = 0.2
+
+
+def magenta(img):
+    """Pixels of the real magenta box's lit faces: bright magenta wool. Far terrain stands for the box (from the real
+    chunk) as a column of its top block down to the ground, hazy and darker (run 46210886529: its pixels stay under 170
+    red), so only the real box's faces count (88 to 94 pixels there; none with 12c's rule)."""
+    if img is None:
+        return None
+    a = img.astype(np.int32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return int(((r > 170) & (b > 150) & (g < 110)).sum())
+
+
+def build_check(d, run, lines, failures):
+    got = {n: magenta(load(os.path.join(d, "shots", f"lights.{n}.png"))) for n in ("build", "build_all")}
+    b, al = got["build"], got["build_all"]
+    ok = b is not None and al is not None and b >= BUILD_MIN and al <= BUILD_ALL_MAX * b
+    lines.append(f"| core-{run} | a build past the band's end (lights) | {b} pixels of the box's lit faces with far terrain on, {al} with 12c's rule of leaving out every section (at least {BUILD_MIN}; 12c's rule at most {BUILD_ALL_MAX} x: the check catches the loss) | | | {'ok' if ok else '**FAIL**'} |")
+    if not ok:
+        failures.append(f"core/{run}: the build past the band's end: {b} pixels of its lit faces with far terrain on (at least {BUILD_MIN}), {al} with 12c's rule (at most {BUILD_ALL_MAX} x)")
+
+
 CHECKER_MAX_SHARE = 0.5
 
 
@@ -429,6 +459,8 @@ def main():
                             failures.append(f"{suite}/{run}/{shot_id}: pixel art's checkerboard in the fog didn't drop: {new}% against {old}% without the fog tones ({n} art pixels)")
                     seam_txt = f"{sm.get('step')} / {sm.get('own')} ({sm.get('columns')})" if sm else ""
                     lines.append(f"| {suite}-{run} | {shot_id} | {vs} ({limit}){'' if same_share is None else f', on {same_share}%'} | {applied if applied is not None else ''} | {seam_txt} | |")
+                if suite == "core" and sid == "lights" and "build" in shots:
+                    build_check(d, run, lines, failures)
                 for (key, x, z, which, rx) in PROBES:
                     if key != f"{suite}/{sid}":
                         continue

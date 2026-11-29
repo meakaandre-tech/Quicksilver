@@ -39,13 +39,22 @@ while cx <= cx2:
     cx = e + 1
 PY
 }
-if grep -q 'Done (' server.log; then
+# 12c follow-up (2026-11-29): the core world itself is fixed, kept in this repo's ci-worlds release (ci/worlds.sh); with
+# SKIP_WORLD=1 (the release has it) the server only starts once (its jars in place) and the world is replaced afterwards
+if [ "${SKIP_WORLD:-0}" = 1 ] && grep -q 'Done (' server.log; then
+  echo "stop" >&3
+  for i in $(seq 1 90); do grep -q '^EXIT' server.log && break; sleep 2; done
+elif grep -q 'Done (' server.log; then
   {
     area minecraft:overworld -64 -192 271 143            # spawn (camera 96 -27, 8 chunks)
     area minecraft:overworld 1824 -2160 2287 -1808       # water and glass, mobs (2000/2100 -1985, 8 chunks)
     area minecraft:the_nether -176 -176 175 175          # nether (0 0, 8 chunks)
     area minecraft:overworld -6224 -6224 -5777 -5777     # fly-through start (-6000 -6000, 12 chunks)
     area minecraft:overworld 2496 -2160 2959 -1808       # animation, animated items, particles (2630/2730/2820 -1987, 8 chunks; package 8)
+    # package 14 (shader look shots; ci/worlds-version.txt 2): a river by a dark forest, a forest and plains, a swamp
+    area minecraft:overworld -208 -352 159 47            # river -32 -224, dark forest 96 -32
+    area minecraft:overworld -400 144 -97 447            # forest -224 288, birch forest -256 224, plains -288 352
+    area minecraft:overworld -1760 -1728 -1569 -1537     # swamp -1664 -1632
   } > /tmp/out/core-world-commands.txt
   while read -r line; do echo "$line" >&3; sleep 0.3; done < /tmp/out/core-world-commands.txt
   sleep 300

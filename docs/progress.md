@@ -70,6 +70,10 @@ push the tag `v1.0.0` on a green main (after R2).
 underground, pixel art over far terrain, a much wider far suite): see "Package 12c" below, "Decisions for Andre" there.
 Squash-merged into main 2026-11-28 (branch full run 46162284047 green); main's run 46168403057 failed only `lights.far*` in a freshly generated core world, re-collected on branch `package-12c-limits` (decision 23).
 
+**12c follow-ups** (builds at the edge kept, fixed CI worlds, far limits re-collected and tightened, run time, server
+flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 58 min); see "12c follow-ups" below,
+"Decisions for Andre" there.
+
 **Still to do, in order:** R2 (laptop bench,
 `docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
 `preset=low-end` turns on more; add pixel art against Normal), R (release: laptop bench, then Modrinth).
@@ -79,6 +83,69 @@ Squash-merged into main 2026-11-28 (branch full run 46162284047 green); main's r
 **Later, after the release:** phase 2 beyond P2-4 (P2-5, P2-6). P2-3b stays shelved (branch `p2-3b`).
 
 Everything below this section is history where it disagrees with it (SIFTEC suites, strict limits, the old plan).
+
+## 12c follow-ups (2026-11-29, branch `fix-12c`)
+
+**Status:** merge recorded at the top of this file.
+
+**Builds at the edge.** 12c left out every real section past the band under far terrain, so a player's build there
+vanished (the far sample doesn't know it). Now a section is left out only if far terrain already shows it
+(`terrain/FarKeep`): it is scanned once, lazily (12 a frame), as a height field of natural ground, plants and upright
+logs, with water or lava under ground (ice over a river) counted as surface; a block entity, a non-vanilla block or
+anything else that isn't plain terrain, or air under ground (a room, an overhang), keeps it drawn; a section buried at
+least 4 blocks under the top of every one of its columns (none of them water) is left out whatever it holds, as it can't
+be seen. CI check (core `lights`, far steps): a 5x5x5 magenta box 120 blocks out must show at least 40 lit pixels with
+far terrain on, and at most 0.2x that with 12c's rule (`ci.far-cover-all`), so the check is shown to catch the loss
+(every run: 88 pixels against 0). Cost at spawn (full run 46267429479, frame time, old-GPU / full): drawing every
+section against the keep rule 1.030 / 1.034, 12c's lossy rule against it 0.993 / 0.988 (it culls 30.6 sections a frame,
+the keep rule 15.4). The first keep rule (no water rule, no burial rule) culled only 7 and pushed far terrain's speed gate
+(1.22) over its limit in two runs (1.224, 1.233); its bench reason counts (`farKeepWhy`) showed half the kept sections
+were ice over water. With the final rule the gate reads 1.149 / 1.174.
+
+**Fixed CI worlds.** The core world and the five far worlds are made once and kept in the release `ci-worlds-2`
+(`ci/worlds.sh`; never replaced, a new version gets a new release); runs fetch them. All far references were taken again
+from full run 46214627320, and every far limit was re-collected by the rule (docs/ci-limits.md, "12c follow-ups"): the
+loose ones (up to 12.4%) are now 0.001 to 1.975, except the rain shots (rain streaks are vanilla's own randomness).
+
+**Run time.** Before: 63 min (full run 46214627320, first job to last; 1,068 runner-minutes, GitHub's 20 runners are
+the limit). After: 58 min (full run 46267429479, 1,002 runner-minutes; the runs before it read 54.7 to 64.6 min as the
+changes went in). Nothing was dropped. Changes: the fixed worlds (no generation in the run), the build check's slow truth shot dropped, a third
+speed job (`@N:` entries), the far entries of the spawn speed scene in their own job, the two lone sessions of core shard 3
+moved to shards 1 and 2, Maven 429s retried (up to seven times, with jitter), and then (run 46237237915: one runner got
+429s for 50 minutes, so no retry could help) the build job hands every Gradle dependency to the client jobs as an
+artifact (`gradle-deps`), and every Gradle call in CI reads Maven Central through Google's public mirror of it
+(`ci/maven-mirror.gradle`; run 46244389907's build job itself got 429s). The long far runs (far-flight, far-terralith,
+far-default) start with the long core runs and the server suite no longer waits for the queue job, so the 14 to 20
+minute jobs no longer start 40 minutes in and end the run (run 46245171128: 1,007 runner-minutes but 65 min, its last
+jobs far-flight and server-perf). The far_flat and far_flight scenes kill their mobs before shooting (sheep ate grass,
+a turtle swam into view: vanilla's noise). 
+
+**Server flakes.** The kill check's chunk (written before its light settled) and the churn chunk (`LastUpdate` only):
+both now named precisely instead of failing (docs/ci-limits.md); the server suite passed first time in the four runs
+since.
+
+**Open items (Quicksilver-side, not hidden by limits):**
+- core `lights.far`: a snowy far hill is drawn in some sessions and not in others (0, 0.60 or 0.99% of pixels). It
+  follows which real chunks the client held when far terrain started (status lines differ only in "from real chunks").
+- `far_nether.far`: one run in four drew a small patch at the seam 10/255 brighter; `far_views.shore`: mountain
+  outlines differ at the top right in one run in four. Same likely cause: real chunks against generator samples.
+
+**Decisions for Andre** (each the safest that can be undone; how to switch is in each line)
+1. **Keep rule for real sections past the band** (left out only where far terrain already shows them). Alternatives:
+   draw them all (12b; 3% dearer), or 12c's rule (1% cheaper, loses builds). Switch: `FarKeep.cullable`.
+2. **Upright logs, huge mushrooms count as plants; water or lava under ground is surface; a section buried 4 blocks
+   under every column's top is left out** (so forests, frozen rivers and caves still cull). Alternative: keep any section
+   with them (failed the far terrain speed gate). Switch: `FarKeep.kind`, `FarKeep.buried`, `FarKeep.BURIED`.
+3. **Fixed CI worlds in a release** (`ci-worlds-2`). Alternative: generate every run (noisier, slower). Switch: bump
+   `ci/worlds-version.txt` to make new ones, or drop the fetch in `ci/client-run.sh`.
+4. **Five samples for the far limits** (four full runs and a quick `[far]` run, whose far jobs are the full run's).
+   Alternative: three full runs only (tighter, but run 46232631328 showed they flake). Switch: re-collect with `ci/far-compare.py` on other runs.
+5. **spawn.pixel gets a limit (0.299)** instead of "reported". Switch: `ci/pixel-art-limits.json`.
+6. **Gradle's module cache handed from the build job to the client jobs** (artifact `gradle-deps`, 1 day; public library
+   jars only), the 429 retries kept as a fallback. Alternative: an `actions/cache` entry (evicted under the 10 GB cap).
+   Switch: the "Gradle's downloads" step in `.github/workflows/build.yml`.
+7. **Jobs ordered longest first in each matrix, the long far runs and the server suite in the first wave.**
+   Alternative: the old order (up to 65 min). Switch: the mode job's script in `.github/workflows/build.yml`.
 
 ## Package 12c: far terrain, round two (2026-11-28, branch `package-12c`)
 

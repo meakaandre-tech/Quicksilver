@@ -206,6 +206,8 @@ public final class TerrainStore {
         /** CI's translucency check only: what was last written to the index list, and the sort it came from. */
         TranslucencyCheck.Sorted sorted;
         boolean sortedChecked;
+        /** 12c follow-up: whether far terrain stands for this section (FarKeep): 0 not known yet, 1 yes, 2 no (kept drawn). */
+        byte farKeep;
         /**
          * Package 2b: the box of this layer's vertices (solid and cutout), in blocks from the section origin as the
          * shader decodes them; empty (min above max) until known.

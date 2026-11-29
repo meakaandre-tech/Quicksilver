@@ -50,7 +50,7 @@ jobs:
           # (SIFTEC is cancelled).
           if [ $mode = full ]; then
             # package 4b: two more core runs with only the bench-only jar, on plain Fabric and next to Sodium
-            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
+            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-old","shard":3},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"core","run":"speed-full","shard":3},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
             server_suites='["core","terralith"]'
           else
             matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","vanilla-a","vanilla-b"],"shard":[1,2,3]}'
@@ -63,7 +63,7 @@ jobs:
             # package A: [speed] adds the two speed runs (ci/speed-compare.py) to a quick run, after [vulkan] (which sets
             # the whole matrix), so the two can be combined
             case "$MESSAGE" in *"[speed]"*)
-              matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).extend([{"suite":"core","run":r,"shard":k} for r in ("speed-old","speed-full") for k in (1,2)]); print(json.dumps(m,separators=(",",":")))');;
+              matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).extend([{"suite":"core","run":r,"shard":k} for r in ("speed-old","speed-full") for k in (1,2,3)]); print(json.dumps(m,separators=(",",":")))');;
             esac
             # package A: [create] adds the Create + Flywheel smoke job (ci/create-smoke.py) to a quick run
             case "$MESSAGE" in *"[create]"*)
@@ -100,8 +100,21 @@ jobs:
           m=json.load(sys.stdin)
           L=("quicksilver-","measure-","speed-")
           inc=[{"suite":su,"run":r,"shard":k} for su in m.get("suite",[]) for r in m.get("run",[]) for k in m.get("shard",[])]+m.get("include",[])
-          long=[i for i in inc if i["run"].startswith(L) and i["suite"]=="core"]
+          # 12c follow-up: the long far runs (14 to 20 min) start with the long core runs too, so they do not end the run
+          long=[i for i in inc if (i["run"].startswith(L) and i["suite"]=="core") or (i["suite"]=="far" and i["run"] in ("far-flight","far-terralith","far-default"))]
           rest=[i for i in inc if i not in long]
+          # 12c follow-up: longest first in each list (their minutes in full run 46257021859), so GitHub (which starts a
+          # matrix in its order) ends the run with short jobs, not a 20-minute one started late
+          est={"speed-old3":27,"speed-full3":27,"speed-old2":24,"speed-full2":24,"far-flight0":20,"measure-full2":21,"measure-old2":21,"measure-vk2":21,"far-terralith2":16,"far-terralith1":16,"far-default0":14,"vanilla-a2":13,"vanilla-b2":13,"vanilla-old2":13,"vanilla-vk2":13,"preset-low-old0":12,"preset-balanced-old0":13,"preset-quality-old0":12,"far-amplified0":11,"measure-old3":11,"measure-full3":11,"measure-vk3":11}
+          def mins(i):
+              r=i["run"]+str(i["shard"])
+              if r in est: return est[r]
+              if i["run"].startswith("quicksilver-"): return {1:19,2:21,3:18}.get(i["shard"],10)
+              if i["run"].startswith(("speed-","measure-")): return 18
+              if i["run"].startswith("vanilla-"): return 9
+              return 8
+          long.sort(key=mins, reverse=True)
+          rest.sort(key=mins, reverse=True)
           print(json.dumps({"include":long},separators=(",",":"))); print(json.dumps({"include":rest},separators=(",",":")) if rest else "")')
           matrix=$(echo "$short" | sed -n 1p)
           echo "matrix_short=$(echo "$short" | sed -n 2p)" >> "$GITHUB_OUTPUT"
@@ -124,6 +137,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x gradlew
+          bash ci/maven-mirror.sh
           cat > /tmp/ci.gradle <<'GRADLE'
           allprojects {
             tasks.withType(JavaCompile).configureEach {
@@ -138,7 +152,13 @@ jobs:
             }
           }
           GRADLE
-          ./gradlew build --no-daemon -Dorg.gradle.console=plain -I /tmp/ci.gradle 2>&1 | tee build.log
+          # 12c follow-up: Maven Central's occasional 429 (run 46214627320's first attempt) retried, up to three times
+          for attempt in 1 2 3 4; do
+            if ./gradlew build --no-daemon -Dorg.gradle.console=plain -I /tmp/ci.gradle 2>&1 | tee build.log; then break; fi
+            if [ $attempt = 4 ] || ! grep -q 'status code 429\|Too Many Requests' build.log; then exit 1; fi
+            echo "Maven answered 429: building again in $((60 * attempt)) s"
+            sleep $((60 * attempt))
+          done
           mkdir -p dist
           v=$(grep '^mod_version' gradle.properties | sed 's/.*= *//')+$(grep '^minecraft_version' gradle.properties | sed 's/.*= *//')
           cp "build/libs/quicksilver-$v.jar" dist/quicksilver.jar
@@ -178,6 +198,27 @@ jobs:
           cp build.log /tmp/ci/build.log 2>/dev/null
           sed -i "s#${GITHUB_WORKSPACE}/##g" /tmp/ci/build.log
           ls -l build/libs > /tmp/ci/jars.txt 2>&1
+      - name: Print API signatures
+        if: always()
+        shell: bash
+        run: |
+          # API facts for writing Quicksilver's own code (the classes named in .github/print-signatures, javap -p: names
+          # and types only, no code), as docs/terrain-research.md records them; never a class's body or a shader
+          set +e
+          [ -f .github/print-signatures ] && [ -f /tmp/dumps/javap-all.txt.gz ] || exit 0
+          zcat /tmp/dumps/javap-all.txt.gz | python3 -c '
+          import re, sys
+          want = [re.compile(l.strip()) for l in open(".github/print-signatures") if l.strip() and not l.startswith("#")]
+          show = False
+          for line in sys.stdin:
+              m = re.match(r"^(?:public |protected |private |)(?:abstract |final |static |sealed |non-sealed )*(?:class|interface|enum|record|@interface) ([\w.$]+)", line)
+              if line.startswith("Compiled from"):
+                  continue
+              if m:
+                  show = any(w.search(m.group(1)) for w in want)
+              if show:
+                  sys.stdout.write("SIG " + line)
+          '
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -197,6 +238,35 @@ jobs:
           path: |
             dist/quicksilver.jar
             dist/quicksilver-bench.jar
+      - name: Gradle's downloads for the client jobs
+        shell: bash
+        run: |
+          # 12c follow-up: Maven Central throttles (429) the client jobs' own downloads, sometimes for half an hour on one
+          # runner (run 46237237915's vanilla-b shard 1: seven tries, no game). Every dependency the client jobs need is
+          # resolved here once and handed to them (artifact gradle-deps, 1 day); they unpack it before Gradle starts, so
+          # they download nothing from Maven. Only public library jars (Gradle's module cache), nothing of Mojang's.
+          set +e
+          cat > /tmp/resolve.gradle <<'GRADLE'
+          allprojects {
+            tasks.register("qsResolveAll") {
+              doLast {
+                (project.configurations + project.buildscript.configurations).each { c ->
+                  if (c.canBeResolved) { try { c.resolve() } catch (Throwable t) { println("not resolved: " + c.name) } }
+                }
+              }
+            }
+          }
+          GRADLE
+          ./gradlew qsResolveAll --no-daemon -q -I /tmp/resolve.gradle 2>&1 | tail -20
+          mkdir -p /tmp/gradle-deps
+          tar cf /tmp/gradle-deps/gradle-deps.tar -C ~/.gradle/caches --exclude='*.lock' --exclude='gc.properties' modules-2
+          ls -l /tmp/gradle-deps
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gradle-deps
+          path: /tmp/gradle-deps/gradle-deps.tar
+          retention-days: 1
+          compression-level: 0
       - name: Build the CI-only lightmap pin mod
         shell: bash
         run: |
@@ -266,16 +336,38 @@ jobs:
       - name: Cache key
         id: key
         shell: bash
-        run: echo "key=core-world-$(cat ci/core-world.sh ci/pack-lock.txt gradle.properties | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "key=core-world-$(cat ci/core-world.sh ci/pack-lock.txt gradle.properties | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+          # 12c follow-up: the fixed core world (ci/worlds.sh); without it this run keeps one first
+          if bash ci/worlds.sh has core; then echo "fixed=1" >> "$GITHUB_OUTPUT"; else echo "fixed=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Keep the core world
+        # 12c follow-up: the release has no core world yet (the first run after ci/worlds-version.txt changes): one is
+        # generated (ci/core-world.sh) and kept there; every run after this one loads that one
+        if: steps.key.outputs.fixed != '1'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "core world: generating the one to keep" | tee -a "$GITHUB_STEP_SUMMARY"
+          bash ci/core-world.sh || exit 1
+          mkdir -p /tmp/kept && mv core-server/world /tmp/kept/world && rm -rf core-server
+          bash ci/worlds.sh publish core /tmp/kept/world || exit 1
       - uses: actions/cache@v4
         id: cache
         with:
           path: core-server
           key: ${{ steps.key.outputs.key }}
-      - name: Build the core server and world
+      - name: Build the core server
         if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
-        run: bash ci/core-world.sh
+        run: SKIP_WORLD=1 bash ci/core-world.sh
+      - name: The fixed core world
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci/worlds.sh fetch core core-server | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Pack lock
         shell: bash
         run: bash ci/pack-check.sh core-server/mods core complete
@@ -293,9 +385,36 @@ jobs:
           name: core-world-logs
           path: /tmp/out
 
+  worlds:
+    # 12c follow-up: the far suite's fixed worlds (ci/worlds.sh), generated once and kept in the ci-worlds release; each
+    # job here only checks that its world is there after that
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [vanilla, terralith, amplified, largebiomes, nullscape]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: The world
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash ci/worlds.sh make ${{ matrix.kind }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: worlds-logs-${{ matrix.kind }}
+          path: /tmp/out
+          if-no-files-found: ignore
+
   client:
-    needs: [mode, build, core-world]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.core-world.result == 'success' }}
+    needs: [mode, build, core-world, worlds]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.core-world.result == 'success' && needs.worlds.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -316,6 +435,11 @@ jobs:
           name: quicksilver-jar
           path: dist
       - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: gradle-deps
+          path: /tmp/gradle-deps
+      - uses: actions/download-artifact@v4
         with:
           name: ci-pin-jar
           path: ci-pin
@@ -334,8 +458,10 @@ jobs:
           BENCH_SCENES: "spawn flythrough water_glass nether"
           # the preset runs (package 9) shoot these scenes only
           PRESET_SCENES: "spawn flythrough water_glass nether mobs block_entities particles flat_plants"
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x gradlew
+          if [ -f /tmp/gradle-deps/gradle-deps.tar ]; then mkdir -p ~/.gradle/caches && tar xf /tmp/gradle-deps/gradle-deps.tar -C ~/.gradle/caches --skip-old-files; fi
           if [ -f core-server.tar ]; then tar xf core-server.tar; fi
           bash ci/client-run.sh
       - uses: actions/upload-artifact@v4
@@ -354,8 +480,8 @@ jobs:
       - run: sleep 60
 
   client-short:
-    needs: [mode, build, core-world, queue]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.core-world.result == 'success' && needs.mode.outputs.matrix_short != '' }}
+    needs: [mode, build, core-world, queue, worlds]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.core-world.result == 'success' && needs.worlds.result == 'success' && needs.mode.outputs.matrix_short != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -376,6 +502,11 @@ jobs:
           name: quicksilver-jar
           path: dist
       - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: gradle-deps
+          path: /tmp/gradle-deps
+      - uses: actions/download-artifact@v4
         with:
           name: ci-pin-jar
           path: ci-pin
@@ -394,8 +525,10 @@ jobs:
           BENCH_SCENES: "spawn flythrough water_glass nether"
           # the preset runs (package 9) shoot these scenes only
           PRESET_SCENES: "spawn flythrough water_glass nether mobs block_entities particles flat_plants"
+          GH_TOKEN: ${{ github.token }}
         run: |
           chmod +x gradlew
+          if [ -f /tmp/gradle-deps/gradle-deps.tar ]; then mkdir -p ~/.gradle/caches && tar xf /tmp/gradle-deps/gradle-deps.tar -C ~/.gradle/caches --skip-old-files; fi
           if [ -f core-server.tar ]; then tar xf core-server.tar; fi
           bash ci/client-run.sh
       - uses: actions/upload-artifact@v4
@@ -484,9 +617,9 @@ jobs:
   # ---- phase 2 server suite (ci/server/; P2-0): dedicated server, no client, on every branch in quick mode too.
   # Every run loads the CI-only server harness and runs with one worldgen thread (fixed generation order).
   server-base:
-    # the world every scripted run of a suite starts from (vanilla, generated once per run of this workflow); after the
-    # queue job (run-time fix), so the server suite starts behind the long client runs
-    needs: [mode, build, queue]
+    # the world every scripted run of a suite starts from (vanilla, generated once per run of this workflow); 12c follow-up:
+    # no longer after the queue job, so the server-perf jobs (up to 17 min) start early instead of ending the run
+    needs: [mode, build]
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -704,6 +837,11 @@ jobs:
           name: quicksilver-jar
           path: dist
       - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: gradle-deps
+          path: /tmp/gradle-deps
+      - uses: actions/download-artifact@v4
         with:
           name: ci-server-harness-jar
           path: ci-server-harness
@@ -718,6 +856,7 @@ jobs:
           OUT: /tmp/sout/core-${{ matrix.run }}
         run: |
           chmod +x gradlew
+          if [ -f /tmp/gradle-deps/gradle-deps.tar ]; then mkdir -p ~/.gradle/caches && tar xf /tmp/gradle-deps/gradle-deps.tar -C ~/.gradle/caches --skip-old-files; fi
           bash ci/server/net-run.sh
       - uses: actions/upload-artifact@v4
         if: always()

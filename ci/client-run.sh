@@ -15,6 +15,7 @@
 # run also sets quicksilver.debug.forceIntelMdiIssue (vanilla's Intel multi-draw-indirect flag, the school laptop's path).
 # vk runs use Mesa's Vulkan driver (lavapipe) through the --graphicsBackend launch argument.
 set +e
+bash ci/maven-mirror.sh  # Maven Central through Google's mirror (CI only; ci/maven-mirror.gradle)
 # package 4c: the single-player run has its own script (no dedicated server, the client's integrated one)
 case "$RUN" in sp-*) exec bash ci/sp-run.sh;; esac
 root=$PWD
@@ -70,7 +71,8 @@ case "$RUN" in quicksilver-2p-old) client_jvm="$client_jvm -Dquicksilver.occlusi
 # ci/compare.py fails on any miss). TRANSLUCENCY_DRY_RUN=1 leaves translucent terrain with vanilla (noise collection only).
 # and every Quicksilver run runs the renderer's self-test once in the world (package 4; ci/compare.py requires "passed").
 if [ $speed = 1 ]; then
-  client_jvm="$client_jvm -Dquicksilver.ci.speed=true"
+  # 12c follow-up: this job's own speed entries only (a scene's "@N:" entries go to job N)
+  client_jvm="$client_jvm -Dquicksilver.ci.speed=true -Dquicksilver.ci.speedShard=${SHARD:-0}"
   echo "speed run JVM properties:$client_jvm"
 elif [ $measure = 1 ]; then
   client_jvm="$client_jvm -Dquicksilver.ci.measureOnly=true"
@@ -92,6 +94,9 @@ elif [ $qs = 1 ]; then
   # drive.py takes no screenshot while a section is still waiting (vanilla uploads at once and logs nothing)
   # package 4c: every section meshed outside a bench is also meshed by vanilla's compiler and compared, vertex by vertex
   client_jvm="$client_jvm -Dquicksilver.debug.logUploadQueue=true -Dquicksilver.debug.verifyVisibility=true -Dquicksilver.debug.verifyTranslucency=true -Dquicksilver.debug.verifyRenderer=true -Dquicksilver.debug.animationUses=true -Dquicksilver.debug.verifyMesher=true -Dquicksilver.debug.verifyOcclusion=true"
+  # 12c follow-up: the far steps' CI commands (the lights scene's build at the band's end: its truth at render distance 12
+  # and 12c's cover-everything rule, ci.far-cover-all)
+  client_jvm="$client_jvm -Dquicksilver.ci.farCommands=true"
   if [ "${VISIBILITY_DRY_RUN:-0}" = 1 ]; then client_jvm="$client_jvm -Dquicksilver.debug.visibilityDryRun=true"; fi
   if [ "${TRANSLUCENCY_DRY_RUN:-0}" = 1 ]; then client_jvm="$client_jvm -Dquicksilver.debug.translucencyDryRun=true"; fi
   echo "Quicksilver run JVM properties:$client_jvm"
@@ -126,6 +131,15 @@ fi
 # (far-flat)
 if [ "$SUITE" = far ]; then
   rm -rf server/world
+  # 12c follow-up: the far suite's fixed worlds (ci/worlds.sh), the same chunks in every run; superflat (far-flat,
+  # far-default) is generated as before (it has no features to place)
+  case "$RUN" in
+    far-terralith) world=terralith;; far-amplified) world=amplified;; far-largebiomes) world=largebiomes;;
+    far-nullscape) world=nullscape;; far-vanilla|far-flight) world=vanilla;; *) world="";;
+  esac
+  if [ -n "$world" ]; then
+    bash ci/worlds.sh fetch "$world" server || { echo "the fixed world $world isn't in the ci-worlds release"; exit 1; }
+  fi
   if [ "$RUN" = far-terralith ]; then
     packset=terralith
     PACK_CHECK=partial PACK_REPORT="$OUT/pack-sha256-terralith.txt" bash ci/pack-fetch.sh terralith /tmp/terralith-jars || { echo "could not fetch Terralith, or it changed (see above)"; exit 1; }
@@ -311,12 +325,12 @@ for g in $groups; do
   # of speed shard 2 writes its files as session n+20, so the two jobs' files never collide
   ln=$n
   if [ $speed = 1 ]; then
-    if [ "$SHARD" -gt 1 ]; then ln=$((n+20)); fi
+    if [ "$SHARD" -gt 1 ]; then ln=$((n+20*(SHARD-1))); fi
   elif [ "$SHARD" -gt 0 ] && [ "$shard" != "$SHARD" ]; then echo "session $n: shard $shard, not this job's"; continue; fi
   if [ $speed = 1 ]; then
     keep=""
     for id in $ids; do
-      python3 -c "import json,sys; s=[x for x in json.load(open('$suitefile'))['scenes'] if x['id']=='$id']; sys.exit(0 if s and s[0].get('speedAb') and ($SHARD == 0 or s[0].get('ciSpeedShard', 1) == $SHARD) else 1)" && keep="$keep $id"
+      python3 -c "import json,sys; s=[x for x in json.load(open('$suitefile'))['scenes'] if x['id']=='$id']; sys.exit(0 if s and s[0].get('speedAb') and ($SHARD == 0 or s[0].get('ciSpeedShard', 1) == $SHARD or any(e.startswith('@%d:' % $SHARD) for e in s[0]['speedAb'])) else 1)" && keep="$keep $id"
     done
     ids=$(echo $keep)
     if [ -z "$ids" ]; then echo "session $n: no scene with speedAb, not started"; continue; fi
@@ -375,13 +389,27 @@ for g in $groups; do
   # --username (package 7): the dev launcher otherwise names the player Player<random digits>, and the offline UUID
   # made from the name picks the default skin, so the first-person arm and SIFTEC's company name ("<player>'s
   # Company" on the HUB and MAM screens) differed between runs; one fixed name in every run
-  (env -u CI JAVA_TOOL_OPTIONS="${client_jvm# }" timeout 2400 ./gradlew runClient --no-daemon -Dorg.gradle.console=plain -x compileJava -x processResources -x classes \
-     --args="--quickPlayMultiplayer localhost --width 1280 --height 720 --username QuicksilverCI $extra_args" > "$OUT/client-gradle-$ln.log" 2>&1; echo "EXIT $?" >> "$OUT/client-gradle-$ln.log") &
-  client_pid=$!
-  for i in $(seq 1 150); do
-    now=$(grep -c 'joined the game' server/server.log)
-    if [ "$now" -gt "$before" ] || grep -q '^EXIT' "$OUT/client-gradle-$ln.log"; then break; fi
-    sleep 5
+  # 12c follow-up: Maven Central sometimes answers Gradle's downloads with 429 (Too Many Requests): run 46214627320 lost
+  # vanilla-old's and measure-old's first shard to it. The client is started again (up to three more times, a minute
+  # apart, then two, then four) when Gradle stopped on a 429 before the game started; nothing else is retried.
+  # Package 14 prep: run 46221616591 (two full runs at once) lost far-terralith's shard 2 to four 429s in a row: now up to
+  # seven tries, the waits capped at five minutes and each one up to 45 s longer at random, so the jobs that start
+  # together don't all ask again at the same moment.
+  for attempt in 1 2 3 4 5 6 7; do
+    (env -u CI JAVA_TOOL_OPTIONS="${client_jvm# }" timeout 2400 ./gradlew runClient --no-daemon -Dorg.gradle.console=plain -x compileJava -x processResources -x classes \
+       --args="--quickPlayMultiplayer localhost --width 1280 --height 720 --username QuicksilverCI $extra_args" > "$OUT/client-gradle-$ln.log" 2>&1; echo "EXIT $?" >> "$OUT/client-gradle-$ln.log") &
+    client_pid=$!
+    for i in $(seq 1 150); do
+      now=$(grep -c 'joined the game' server/server.log)
+      if [ "$now" -gt "$before" ] || grep -q '^EXIT' "$OUT/client-gradle-$ln.log"; then break; fi
+      sleep 5
+    done
+    if [ "$(grep -c 'joined the game' server/server.log)" -gt "$before" ] || ! grep -q '^EXIT' "$OUT/client-gradle-$ln.log" \
+       || ! grep -q 'status code 429\|Too Many Requests' "$OUT/client-gradle-$ln.log" || [ $attempt = 7 ]; then break; fi
+    cp "$OUT/client-gradle-$ln.log" "$OUT/client-gradle-$ln-429-$attempt.log"
+    echo "session $n: Gradle got a 429 from Maven before the game started (attempt $attempt); starting it again"
+    w=$((60 * (1 << (attempt - 1)))); [ $w -gt 300 ] && w=300
+    sleep $((w + RANDOM % 46))
   done
   if [ "$(grep -c 'joined the game' server/server.log)" -gt "$before" ]; then
     echo "op @a" >&3

@@ -96,8 +96,23 @@ final class SpeedBench {
         this.run = run;
         this.sceneId = scene.id;
         this.emit = scene.speedEmit == null ? List.of() : scene.speedEmit;
-        queue.add(new Window("profile", null, 0, true));
+        // 12c follow-up: CI's speed job (quicksilver.ci.speedShard, 0: every entry) plays only its own entries; the
+        // scene's own job (ciSpeedShard) also takes the stage profile
+        int job = Integer.getInteger("quicksilver.ci.speedShard", 0);
+        if (job == 0 || job == scene.ciSpeedShard) queue.add(new Window("profile", null, 0, true));
         for (String entry : scene.speedAb) {
+            int entryJob = scene.ciSpeedShard;
+            if (entry.startsWith("@")) {
+                int colon = entry.indexOf(':');
+                try {
+                    entryJob = Integer.parseInt(entry.substring(1, colon));
+                } catch (RuntimeException ex) {
+                    problems.add("bad job in " + entry);
+                    continue;
+                }
+                entry = entry.substring(colon + 1);
+            }
+            if (job != 0 && entryJob != job) continue;
             // package B: "profile" alone in the list asks for the stage profile only (no switch measured)
             if (entry.equals("profile")) continue;
             // package 12c: "profile:<switch>=<value>" adds a stage profile with that switch set (far terrain's own stages)
@@ -250,6 +265,7 @@ final class SpeedBench {
                 Speed.PARTICLES_DROPPED.reset();
                 Speed.TERRAIN_TRIANGLES.reset();
                 Speed.SECTIONS_UNDER_FAR.reset();
+                Speed.SECTIONS_KEPT_FAR.reset();
                 com.meakaandre.quicksilver.occlusion.OcclusionStats.speedReset();
                 Speed.counting = true;
                 if (current.profile) {
@@ -336,6 +352,9 @@ final class SpeedBench {
         o.addProperty("sectionsInFogPerFrame", r2(Speed.SECTIONS_IN_FOG.sum() / fr));
         // package 12c: real sections left out past the hand-over band (far terrain drawn in front there)
         o.addProperty("sectionsUnderFarPerFrame", r2(Speed.SECTIONS_UNDER_FAR.sum() / fr));
+        // 12c follow-up: real sections past the band kept drawn as far terrain doesn't stand for them (builds, overhangs)
+        o.addProperty("sectionsKeptFarPerFrame", r2(Speed.SECTIONS_KEPT_FAR.sum() / fr));
+        o.addProperty("farKeepWhy", com.meakaandre.quicksilver.terrain.FarKeep.why());
         o.addProperty("cutoutLayersSkippedPerFrame", r2(Speed.CUTOUT_SKIPPED.sum() / fr));
         o.addProperty("entitiesHiddenPerFrame", r2(Speed.ENTITIES_HIDDEN.sum() / fr));
         o.addProperty("blockEntitiesHiddenPerFrame", r2(Speed.BLOCK_ENTITIES_HIDDEN.sum() / fr));
@@ -426,7 +445,7 @@ final class SpeedBench {
             e.add("windows", windows);
             JsonObject sum = new JsonObject();
             for (String k : List.of("frameMsAvg", "frameMsP50", "fps", "low1pctFps", "drawCallsPerFrame", "uploadBytesPerFrame",
-                "terrainTrianglesPerFrame", "sectionsInFogPerFrame", "sectionsUnderFarPerFrame", "cutoutLayersSkippedPerFrame", "entitiesHiddenPerFrame",
+                "terrainTrianglesPerFrame", "sectionsInFogPerFrame", "sectionsUnderFarPerFrame", "sectionsKeptFarPerFrame", "cutoutLayersSkippedPerFrame", "entitiesHiddenPerFrame",
                 "blockEntitiesHiddenPerFrame", "particlesDropped", "occlusionDrawnPerFrame", "occlusionCulledPerFrame", "occlusionCulledPct",
                 "stillFramesDrawnInFull", "farCpuMsPerSecond", "farQuadsPerFrame", "farTilesPerFrame", "farGpuKB", "farVramKB", "farHeapKB", "farTilesHeld",
                 "heapUsedMB")) {

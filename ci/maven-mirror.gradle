@@ -1,0 +1,17 @@
+// CI only (12c follow-up): Maven Central answers GitHub's runners with 429 (Too Many Requests), sometimes for most of an
+// hour (runs 46237237915, 46244389907). Every Gradle call in CI reads Maven Central through Google's public mirror of it
+// instead (the same files). Installed as ~/.gradle/init.d/maven-mirror.gradle by ci/maven-mirror.sh; never in a release.
+def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def fix = { RepositoryHandler repos ->
+    repos.withType(MavenArtifactRepository).configureEach { r ->
+        if (r.url.toString().startsWith('https://repo.maven.apache.org/maven2')) r.url = MIRROR
+    }
+}
+beforeSettings { s ->
+    fix(s.pluginManagement.repositories)
+    fix(s.dependencyResolutionManagement.repositories)
+}
+allprojects { p ->
+    fix(p.buildscript.repositories)
+    fix(p.repositories)
+}

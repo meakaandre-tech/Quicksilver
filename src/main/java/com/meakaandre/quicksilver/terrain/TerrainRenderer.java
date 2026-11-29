@@ -403,7 +403,9 @@ public final class TerrainRenderer {
                 double nearXz = 0;
                 if (farCover > 0) {
                     nearXz = com.meakaandre.quicksilver.speed.SpeedTerrain.nearXz(any.originX, any.originZ);
-                    if (nearXz >= farCover && FarLayer.covers(any.originX, any.originZ)) {
+                    // 12c follow-up: only a section far terrain stands for (natural ground and plants as a height field, no
+                    // build, overhang or cave mouth; FarKeep), so a player's build near the render distance stays drawn
+                    if (nearXz >= farCover && FarLayer.covers(any.originX, any.originZ) && FarKeep.cullable(any)) {
                         if (speedCount) com.meakaandre.quicksilver.speed.Speed.SECTIONS_UNDER_FAR.increment();
                         FarLayer.coveredSection();
                         FOGGED.add(section);

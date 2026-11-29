@@ -6,6 +6,7 @@
 # joined, stayed connected until the server stopped, and that neither side logged an error or a protocol problem.
 # The client is the dev client (./gradlew runClient), set up as in ci/client-run.sh.
 set +e
+bash ci/maven-mirror.sh  # Maven Central through Google's mirror (CI only; ci/maven-mirror.gradle)
 root=$PWD
 OUT=${OUT:-/tmp/sout/core-$RUN}
 mkdir -p "$OUT"

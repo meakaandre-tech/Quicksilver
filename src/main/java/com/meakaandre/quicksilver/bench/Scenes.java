@@ -48,6 +48,11 @@ public final class Scenes {
          * "option.far-detail=4" for a value); only in CI's speed runs ({@code quicksilver.ci.speed}).
          */
         public List<String> speedAb;
+        /**
+         * The CI speed job (1-3) that plays this scene's switches (default 1); an entry of {@link #speedAb} written
+         * {@code "@N:<switch>"} is played by job N instead (12c follow-up: one scene's long list over several jobs).
+         */
+        public int ciSpeedShard = 1;
         /** Package A: commands the speed bench sends twice a second during its windows (e.g. particles for the particle options). */
         public List<String> speedEmit;
         /**

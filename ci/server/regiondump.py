@@ -71,7 +71,17 @@ def key_hashes(raw):
         nbt = wd.read_nbt(raw)
     except Exception as e:  # noqa: BLE001 - reported, not fatal
         return {"(unreadable)": str(e)}
-    return {k: sha(json.dumps(wd.canon(v), sort_keys=True).encode()) for k, v in nbt.items()}
+    out = {k: sha(json.dumps(wd.canon(v), sort_keys=True).encode()) for k, v in nbt.items()}
+    # 12c follow-up: the sections' blocks and their light apart, so a chunk written before its light settled (the kill
+    # check's one-off "other" chunk in run 46145552939) can be told from one whose blocks differ
+    secs = nbt.get("sections")
+    if isinstance(secs, list):
+        light = ("BlockLight", "SkyLight")
+        blocks = [{k: v for k, v in s.items() if k not in light} if isinstance(s, dict) else s for s in secs]
+        lit = [{k: v for k, v in s.items() if k in light} if isinstance(s, dict) else None for s in secs]
+        out["sections:blocks"] = sha(json.dumps(wd.canon(blocks), sort_keys=True).encode())
+        out["sections:light"] = sha(json.dumps(wd.canon(lit), sort_keys=True).encode())
+    return out
 
 
 def dump(world, base=None):

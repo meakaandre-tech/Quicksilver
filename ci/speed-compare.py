@@ -55,7 +55,15 @@ def main():
         for f in files:
             j = json.load(open(f))
             scene = j["scene"]
-            data.setdefault(run, {})[scene] = j
+            # 12c follow-up: one scene's switches can be played by two speed jobs ("@N:" entries): merged for the gates
+            prev = data.setdefault(run, {}).get(scene)
+            if prev is None:
+                data[run][scene] = j
+            else:
+                prev.setdefault("ab", []).extend(j.get("ab", []))
+                prev.setdefault("profiles", {}).update(j.get("profiles") or {})
+                if not prev.get("profile") and j.get("profile"):
+                    prev["profile"] = j["profile"]
             for p in j.get("problems", []):
                 failures.append(f"speed: {run}/{scene}: {p}")
             prof = j.get("profile") or {}

@@ -229,6 +229,26 @@ def store_compare(a, b):
 
 
 KILL_TIMING_KEYS = frozenset(("LastUpdate", "block_ticks", "fluid_ticks"))
+# 12c follow-up: a chunk written while its light was still being worked out (the server's light ticks before a scene
+# starts) holds the same blocks with other light: "sections" differs, "sections:blocks" (regiondump.py) doesn't
+LIGHT_KEYS = frozenset(("sections", "sections:light", "isLightOn"))
+
+
+def same_but(a, b, ignore):
+    """Two chunks' per-key hashes (regiondump.py's "changed") equal in every key but those ignored."""
+    return a is not None and b is not None and all(a.get(x) == b.get(x) for x in set(a) | set(b) if x not in ignore)
+
+
+def key_hashes_of_base(sdir, key, pos, bch):
+    """The saved terrain's per-key hashes of a chunk, where the base dump has them (base.json has no "changed": none)."""
+    return bch.get(pos)
+
+
+def light_step(a, b):
+    """The same chunk written at another tick and before its light settled: equal blocks, equal in every other key but
+    the tick timing ones (needs regiondump.py's sections:blocks on both sides)."""
+    return (a is not None and b is not None and "sections:blocks" in a and "sections:blocks" in b
+            and same_but(a, b, KILL_TIMING_KEYS | LIGHT_KEYS))
 
 
 def vanilla_values(dumps):
@@ -311,7 +331,7 @@ def kill_check(sdir, lines, out, fails):
         return
     base = load(os.path.join(sdir, "base.json"))
     lines.append("## %s / kill: a kill -9 mid-save (save-all flush of 625 changed chunks)\n" % suite)
-    lines.append("| run | killed mid-save | chunks: complete save's / its at another tick / saved terrain's / other / unreadable (region) | entities, poi: other / unreadable | reloaded |")
+    lines.append("| run | killed mid-save | chunks: complete save's / its at another tick / written before its light settled / saved terrain's / other / unreadable (region) | entities, poi: other / unreadable | reloaded |")
     lines.append("|---|---|---|---|---|")
     res = {}
     for d in sorted(glob.glob(os.path.join(kd, "*-killed*"))):
@@ -337,7 +357,8 @@ def kill_check(sdir, lines, out, fails):
             sc = complete["stores"].get(key, {}).get("chunks", {})
             sb = base["stores"].get(key, {}).get("chunks", {})
             kc, cc = sk.get("changed", {}), complete["stores"].get(key, {}).get("changed", {})
-            c = {"complete": 0, "timing": 0, "base": 0, "other": [], "unreadable": []}
+            c = {"complete": 0, "timing": 0, "light": 0, "base": 0, "other": [], "unreadable": []}
+            bch = base["stores"].get(key, {}).get("changed", {})
             for pos, e in sk["chunks"].items():
                 if "error" in e or "raw" not in e:
                     c["unreadable"].append(pos)
@@ -348,6 +369,11 @@ def kill_check(sdir, lines, out, fails):
                 elif pos in kc and pos in cc and all(kc[pos].get(x) == cc[pos].get(x)
                                                      for x in set(kc[pos]) | set(cc[pos]) if x not in KILL_TIMING_KEYS):
                     c["timing"] += 1
+                elif pos in kc and (light_step(kc[pos], cc.get(pos))
+                                    or (pos in sb and light_step(kc[pos], key_hashes_of_base(sdir, key, pos, bch)))):
+                    # 12c follow-up: written before its light settled (whole, with the complete save's or the saved
+                    # terrain's blocks): run 46145552939's one "other" chunk was such a write at game time 0
+                    c["light"] += 1
                 else:
                     c["other"].append(pos)
             counts[key] = c
@@ -356,10 +382,10 @@ def kill_check(sdir, lines, out, fails):
             if c["other"] and key.endswith("region"):
                 fails.append("%s: %d chunks in %s hold neither the saved terrain's data nor the complete save's (first %s)" % (
                     where, len(c["other"]), key, c["other"][0]))
-        reg = next((c for k, c in counts.items() if k.endswith("region")), {"complete": 0, "timing": 0, "base": 0, "other": [], "unreadable": []})
+        reg = next((c for k, c in counts.items() if k.endswith("region")), {"complete": 0, "timing": 0, "light": 0, "base": 0, "other": [], "unreadable": []})
         rest = [(k.split("/")[-1], c) for k, c in sorted(counts.items()) if not k.endswith("region")]
-        lines.append("| %s | %s | %d / %d / %d / %d / %d | %s | %s |" % (
-            name, "yes" if mid else "**no** (finished first)", reg["complete"], reg["timing"], reg["base"], len(reg["other"]), len(reg["unreadable"]),
+        lines.append("| %s | %s | %d / %d / %d / %d / %d / %d | %s | %s |" % (
+            name, "yes" if mid else "**no** (finished first)", reg["complete"], reg["timing"], reg["light"], reg["base"], len(reg["other"]), len(reg["unreadable"]),
             "; ".join("%s %d / %d" % (k, len(c["other"]), len(c["unreadable"])) for k, c in rest) or "-",
             "yes" if reloaded else "**no**"))
         res[name] = {"mid": mid, "region": {k: (v if isinstance(v, int) else len(v)) for k, v in reg.items()}}
@@ -553,6 +579,7 @@ def main(results, report_dir):
                 lines.append("Saved files against vanilla round 1 (every stored chunk; vanilla's rounds 2-%d are its noise):\n" % max(n_rounds))
                 lines.append("| round | side | store | chunks | only one side | data differs (outside vanilla's noise) | same data, other bytes | keys that differ | header: place / time differs | not in the saved terrain |")
                 lines.append("|---|---|---|---|---|---|---|---|---|---|")
+                timing_notes = []
                 for r in n_rounds:
                     for side in ("vanilla", "quicksilver"):
                         if (side, r) == ("vanilla", 1) or not dumps.get((side, r)):
@@ -565,6 +592,19 @@ def main(results, report_dir):
                                 # a Quicksilver chunk must hold what some vanilla round saved there (not just sit on a
                                 # chunk where vanilla's rounds differ)
                                 raw_out, stored_out, only_out = qout.get(key, ([], [], []))
+                                # 12c follow-up: the churn's chunks are saved every few ticks, and which tick a chunk's
+                                # last save falls in follows the clock (its LastUpdate and scheduled ticks' delays then
+                                # differ: the churn's known flake, packages L, B and fix-runtime-flakes). A chunk equal to a
+                                # vanilla round's in every other key is that save at another tick; what each save holds at
+                                # its tick is still checked exactly (the write sequences, compare_writes).
+                                if scene == "churn" and raw_out:
+                                    qch = dumps[(side, r)]["stores"].get(key, {}).get("changed", {})
+                                    vch = [dumps[("vanilla", rr)]["stores"].get(key, {}).get("changed", {}) for rr in n_rounds if dumps.get(("vanilla", rr))]
+                                    timing = [p for p in raw_out if any(same_but(qch.get(p), v.get(p), KILL_TIMING_KEYS) for v in vch)]
+                                    if timing:
+                                        timing_notes.append("Quicksilver round %d, %s: %d chunks equal to a vanilla round's but saved at another tick (%s only)\n" % (
+                                            r, key, len(timing), ", ".join(sorted(KILL_TIMING_KEYS))))
+                                    raw_out = [p for p in raw_out if p not in timing]
                             else:
                                 raw_out = [p for p in c["rawDiff"] if p not in nz["raw"]]
                                 stored_out = [p for p in c["storedDiffSameRaw"] if p not in nz["stored"] and p not in nz["raw"]]
@@ -584,6 +624,7 @@ def main(results, report_dir):
                             if c["notInBase"] and key.endswith("region"):
                                 fails.append("%s/%s: %s round %d generated %d chunks in %s" % (suite, scene, side, r, len(c["notInBase"]), key))
                 lines.append("")
+                lines += timing_notes
                 lines.append("Vanilla's noise (rounds 2-%d against 1): %s\n" % (max(n_rounds), "; ".join(
                     "%s: %d data, %d bytes only, %d one side, keys %s" % (k, len(v["raw"]), len(v["stored"]), len(v["only"]),
                                                                            ", ".join("%s %d" % kv for kv in sorted(v["keys"].items())) or "-")
@@ -599,6 +640,13 @@ def main(results, report_dir):
                 vdiff = "-"
                 if vdump and ref:
                     vo = outside_vanilla(vvals, vdump)
+                    # 12c follow-up: as the rounds, a churn chunk saved at another tick (timing keys only) isn't a difference
+                    if scene == "churn":
+                        for k, (a, b, c) in list(vo.items()):
+                            qch = vdump["stores"].get(k, {}).get("changed", {})
+                            vchk = [dumps[("vanilla", rr)]["stores"].get(k, {}).get("changed", {}) for rr in n_rounds if dumps.get(("vanilla", rr))]
+                            a = [p for p in a if not any(same_but(qch.get(p), v.get(p), KILL_TIMING_KEYS) for v in vchk)]
+                            vo[k] = (a, b, c)
                     vdiff = ", ".join("%s: %d data, %d bytes only, %d one side (outside vanilla's rounds)" % (k.split("/")[-1], len(a), len(b), len(c)) for k, (a, b, c) in vo.items())
                     if scene in EXACT_FILES:
                         for k, (a, b, c) in vo.items():

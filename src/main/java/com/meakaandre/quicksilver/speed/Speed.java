@@ -169,6 +169,9 @@ public final class Speed {
      */
     public static final Setting CI_FAR_NO_COVER = ci(new Setting("ci.far-no-cover", false, false, 0, 0, 1, "",
         "CI only: real sections past far terrain's hand-over band are drawn (12b)"));
+    /** 12c follow-up: CI only, every real section past the band left out under far terrain, builds too (12c's first rule). */
+    public static final Setting CI_FAR_COVER_ALL = ci(new Setting("ci.far-cover-all", false, false, 0, 0, 1, "",
+        "CI only: every real section past far terrain's hand-over band is left out, builds and overhangs too (12c)"));
     public static final Setting CI_FAR_NO_SORT = ci(new Setting("ci.far-no-sort", false, false, 0, 0, 1, "",
         "CI only: far tiles drawn in the map's order (12b)"));
     public static final Setting CI_FAR_OLD_MESH = ci(new Setting("ci.far-old-mesh", false, false, 0, 0, 1, "",
@@ -211,7 +214,7 @@ public final class Speed {
     /** Counted while a speed bench window measures (bench only). */
     public static final LongAdder SECTIONS_IN_FOG = new LongAdder(), SECTIONS_SEEN = new LongAdder(), CUTOUT_SKIPPED = new LongAdder(),
         ENTITIES_HIDDEN = new LongAdder(), BLOCK_ENTITIES_HIDDEN = new LongAdder(), PARTICLES_DROPPED = new LongAdder(),
-        TERRAIN_TRIANGLES = new LongAdder(), SECTIONS_UNDER_FAR = new LongAdder();
+        TERRAIN_TRIANGLES = new LongAdder(), SECTIONS_UNDER_FAR = new LongAdder(), SECTIONS_KEPT_FAR = new LongAdder();
     public static volatile boolean counting;
 
     private static boolean loaded, locked;

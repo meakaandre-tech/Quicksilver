@@ -137,6 +137,7 @@ public final class FarLayer {
         // the counter of the frame before
         lastCovered = coveredThisFrame;
         coveredThisFrame = 0;
+        FarKeep.beginFrame();
         if (!on || behindOnly || failed != null || currentTiles == null || PARTS.isEmpty() || mark
             || com.meakaandre.quicksilver.speed.Speed.CI_FAR_NO_COVER.on()) return 0;
         // only where the ground is a height field: not in a dimension without sky light (the End's floating islands,
