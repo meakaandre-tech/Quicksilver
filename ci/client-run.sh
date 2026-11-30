@@ -413,7 +413,9 @@ for g in $groups; do
   done
   if [ "$(grep -c 'joined the game' server/server.log)" -gt "$before" ]; then
     echo "op @a" >&3
-    sleep 40
+    # package 14 (run time): 20 s after joining, not 40 (every scene teleports, waits and takes a steady shot anyway;
+    # 125 sessions a full run)
+    sleep 20
     xdotool mousemove 640 360
     python3 -I ci/drive.py "$suitefile" server/in.fifo "$OUT" run/logs/latest.log "$([ -z "$preset" ] && { [ $qs = 1 ] || [ $benchonly = 1 ]; } && echo quicksilver || echo vanilla)" "$BENCH_SECONDS" $ids
     last_session=$n

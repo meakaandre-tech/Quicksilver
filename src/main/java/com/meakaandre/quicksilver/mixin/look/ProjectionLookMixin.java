@@ -16,13 +16,17 @@ public abstract class ProjectionLookMixin {
     @Inject(method = "getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", at = @At("RETURN"))
     private void quicksilver$lookMatrix(Matrix4f matrix, CallbackInfoReturnable<GpuBufferSlice> cir) {
         PixelArt.projection(matrix);
+        // package 14: the shader look's passes need the world's projection too
+        if (com.meakaandre.quicksilver.look.ShaderLook.wantsProjection()) com.meakaandre.quicksilver.look.ShaderLook.projection(matrix);
     }
 
     @Inject(method = "getBuffer(Lnet/minecraft/client/renderer/Projection;)Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;", at = @At("RETURN"))
     private void quicksilver$lookProjection(Projection projection, CallbackInfoReturnable<GpuBufferSlice> cir) {
-        if (!PixelArt.wantsProjection()) return;
+        boolean look = com.meakaandre.quicksilver.look.ShaderLook.wantsProjection();
+        if (!PixelArt.wantsProjection() && !look) return;
         Matrix4f m = new Matrix4f();
         projection.getMatrix(m);
         PixelArt.projection(m);
+        if (look) com.meakaandre.quicksilver.look.ShaderLook.projection(m);
     }
 }

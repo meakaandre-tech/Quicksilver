@@ -1,8 +1,8 @@
 # Quicksilver
 
 An all-in-one optimisation mod for Minecraft 26.3 on Fabric. Drop it into an instance and the game runs faster.
-Quicksilver replaces Minecraft's renderer and adds speed options, presets, dynamic lights, a pixel art look, far
-terrain, and server and memory optimisations. It is built to run well on old integrated graphics (it is tuned on a
+Quicksilver replaces Minecraft's renderer and adds speed options, presets, dynamic lights, a built-in shader look, a
+pixel art look, far terrain, and server and memory optimisations. It is built to run well on old integrated graphics (it is tuned on a
 school laptop with Intel UHD graphics) as well as on new machines.
 
 - **Minecraft:** 26.3 · **Loader:** Fabric 0.19.5 or newer · **Needs:** Fabric API · **Java:** 25
@@ -27,6 +27,17 @@ school laptop with Intel UHD graphics) as well as on new machines.
   glowing mobs, and lit projectiles light up the world around them as they move. Fast lights the nearest 8, on terrain;
   Fancy lights the nearest 32, also on mobs and block entities. Light levels come from data files
   (`assets/<namespace>/quicksilver/dynamic_lights/*.json`), so a mod or resource pack can add its own items.
+- **Shader look** (off by default). A built-in "shader-ish" look, since Quicksilver doesn't run Iris shader packs, that
+  stays blocky like Minecraft: every effect snaps to the 16-per-block texture pixels. **Fast:** pixel water (ripples
+  that move a texture pixel at a time, the sky's reflection and the sun's and moon's glint, a colour shift with the
+  viewing angle; with vanilla's biome water colours and Improved Transparency), leaves, grass, flowers, crops, vines and
+  sugar cane swaying in pixel steps with the wind (no gaps open between leaf blocks), and warmer, softer sunrises and
+  sunsets with a slightly richer daytime sky (nights stay dark, clouds unchanged). **Fancy** (for stronger GPUs) adds
+  blocky sun and moon shadows out to 32 blocks, water reflections of nearby terrain and mobs, and god rays through
+  leaves and gaps. Each effect can be switched on its own. It works with far terrain, dynamic lights, pixel art (which
+  runs over it), fog, the nether and the End (no sun there), underwater, rain and thunder, on OpenGL and Vulkan.
+- **Light glow** (off by default, in the Lighting section). A soft glow around torches, lanterns, lava, glowstone and
+  other light sources, with or without dynamic lights.
 - **Pixel art look** (off by default). The world is drawn as chunky pixel art in vanilla's own colours, with dithered
   shading and dark outlines on block edges. The HUD and menus stay sharp. Pixel size, dithering and outlines are
   options.
@@ -50,9 +61,11 @@ school laptop with Intel UHD graphics) as well as on new machines.
 Open it from **Options → Video Settings → Quicksilver...**, from Mod Menu's Configure button, or with `/qs settings`.
 It has the preset at the top, then:
 
+- **Shader:** Off, Fast or Fancy, then each effect on its own: pixel water, waving plants, sky and sunsets, shadows,
+  reflections and god rays.
 - **Look:** Normal or Pixel art, with pixel size, dithering and outlines.
 - **Far terrain:** off, 32, 64, 96, 128, 192 or 256 chunks; Far cache and Seen chunks (both on).
-- **Lighting:** dynamic lights (Off, Fast, Fancy).
+- **Lighting:** dynamic lights (Off, Fast, Fancy) and light glow.
 - **Speed options (change the look):** opaque leaves, simple water, far detail, entity, block entity and particle
   distances, particle density.
 - **Shortcuts you can't see:** fog culling and fewer glass draws.

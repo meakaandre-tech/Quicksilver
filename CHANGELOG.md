@@ -17,6 +17,10 @@ The first public release, for Minecraft 26.3 on Fabric (needs Fabric API).
   Menu and `/qs settings`, with a tooltip on every option; `config/quicksilver.properties`.
 - **Dynamic lights** (off by default): held, dropped, burning and glowing light sources light their surroundings; Fast
   and Fancy levels; light levels from data files.
+- **Shader look** (off by default; Fast or Fancy): a built-in, pixel-locked shader look. Fast: pixel water (ripples
+  in texture-pixel steps, sky reflection, sun and moon glint), waving plants in pixel steps, warmer sunsets and a richer
+  daytime sky. Fancy: also blocky sun and moon shadows, water reflections and god rays. Each effect on its own switch.
+- **Light glow** (off by default): a soft glow around torches, lava, glowstone and other light sources.
 - **Pixel art look** (off by default): vanilla's colours in chunky pixels with dithering and outlines.
 - **Far terrain** (off by default; 128 chunks in Quality): terrain out to 256 chunks worked out from the world's own
   generator, without loading chunks; real chunks replace it; works with world-gen mods such as Terralith. Water in its

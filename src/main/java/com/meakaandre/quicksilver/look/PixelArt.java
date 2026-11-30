@@ -314,6 +314,11 @@ public final class PixelArt {
         }
     }
 
+    /** Package 14: the sky's colour at the camera now (the fog's where the level has no method for it), 0..1 each. */
+    public static float[] skyColourNow() {
+        return skyColour(com.meakaandre.quicksilver.speed.SpeedTerrain.fogColour());
+    }
+
     private static void turnOff(Minecraft mc, RenderTarget main) {
         redirect = false;
         wasOn = false;

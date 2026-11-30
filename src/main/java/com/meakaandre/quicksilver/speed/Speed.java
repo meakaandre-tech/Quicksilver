@@ -144,12 +144,42 @@ public final class Speed {
      */
     public static final Setting FAR_SEEN = add(new Setting("option.far-seen", false, false, 1, 0, 1, "",
         "far terrain: keep the chunks you have seen on disk per server and world, and draw far terrain from them (local only)"));
+    /**
+     * Package 14: the shader look (Quicksilver doesn't run Iris shader packs): 0 off, 1 Fast (pixel water, waving plants,
+     * the sky and sunsets), 2 Fancy (Fast plus sun and moon shadows, water reflections and god rays), every effect locked
+     * to the 16-per-block texture grid. Off by default and in every preset. {@code look/ShaderLook}.
+     */
+    // remeshes when changed: the look's UV nudge (terrain/CompactVertex#nudgeUvs) is in the meshes
+    public static final Setting SHADER = add(new Setting("option.shader", false, true, 0, 0, 2, "",
+        "the shader look, pixel-locked to the texture grid (fast: pixel water, waving plants, warmer sunsets; fancy: also blocky sun and moon shadows, water reflections and god rays)"));
+    /** Package 14: each effect of the shader look on its own (on by default, in no preset; only while the look is on). */
+    public static final Setting SHADER_WATER = add(new Setting("option.shader-water", false, false, 1, 0, 1, "",
+        "shader look: pixel water (ripples, sky reflection, sun glint)"));
+    public static final Setting SHADER_PLANTS = add(new Setting("option.shader-plants", false, false, 1, 0, 1, "",
+        "shader look: leaves, grass, flowers, crops, vines and sugar cane sway in pixel steps"));
+    public static final Setting SHADER_SKY = add(new Setting("option.shader-sky", false, false, 1, 0, 1, "",
+        "shader look: warmer, softer sunrises and sunsets and a richer daytime sky"));
+    public static final Setting SHADER_SHADOWS = add(new Setting("option.shader-shadows", false, false, 1, 0, 1, "",
+        "shader look (fancy): blocky sun and moon shadows"));
+    public static final Setting SHADER_REFLECTIONS = add(new Setting("option.shader-reflections", false, false, 1, 0, 1, "",
+        "shader look (fancy): water reflects nearby terrain"));
+    public static final Setting SHADER_RAYS = add(new Setting("option.shader-rays", false, false, 1, 0, 1, "",
+        "shader look (fancy): light beams from the sun through leaves and gaps"));
+    /**
+     * Package 14: light glow, a soft glow around torches, lava, glowstone and other light sources (in the Lighting
+     * section with dynamic lights; works with them on or off). Off by default and in every preset.
+     */
+    public static final Setting LIGHT_GLOW = add(new Setting("option.light-glow", false, false, 0, 0, 1, "",
+        "a soft glow around torches, lanterns, lava, glowstone and other light sources"));
+
     /** Package 12: the far terrain distances (chunks); 0 is off. */
     public static final int[] FAR_TERRAIN_CHOICES = {0, 32, 64, 96, 128, 192, 256};
 
     /** Package 11: the pixel art look's own choices, which no preset sets (a preset's look is Normal). */
     public static boolean presetFree(Setting s) {
-        return s == PIXEL_SIZE || s == PIXEL_DITHER || s == PIXEL_OUTLINES || s == FAR_CACHE || s == FAR_SEEN;
+        return s == PIXEL_SIZE || s == PIXEL_DITHER || s == PIXEL_OUTLINES || s == FAR_CACHE || s == FAR_SEEN
+            // package 14: the shader look's effects (the look itself is off in every preset)
+            || s == SHADER_WATER || s == SHADER_PLANTS || s == SHADER_SKY || s == SHADER_SHADOWS || s == SHADER_REFLECTIONS || s == SHADER_RAYS;
     }
 
     // ---- CI only (not listed, not in the config file): checks the speed bench can switch like the others
@@ -194,6 +224,18 @@ public final class Speed {
     /** Package 12c: CI's check of pixel art's fog tones (on: without them, and with the dithering at full strength in the fog, as before). */
     public static final Setting CI_PIXEL_OLD_FOG = ci(new Setting("ci.pixel-old-fog", false, false, 0, 0, 1, "",
         "CI only: pixel art without the fog and sky tones, its dithering not faded in the fog (package 11)"));
+
+    /** Package 14: CI's measure of the shadows' cost by their distance (0: the shipped distance, ShadowMap.DISTANCE). */
+    public static final Setting CI_SHADOW_DISTANCE = ci(new Setting("ci.shadow-distance", false, false, 0, 0, 128, "blocks",
+        "CI only: the shader look's shadow distance (0: the shipped one)"));
+
+    /** Package 14: CI's pixel-lock check: the water's overlay drawn opaque (only the look's own colours, every cell flat). */
+    public static final Setting CI_SHADER_DEBUG = ci(new Setting("ci.shader-debug", false, false, 0, 0, 1, "",
+        "CI only: the shader look's water overlay drawn opaque, for the pixel-lock check"));
+
+    /** Package 14: CI's shader shots: the look's time held still (ripples and sway as at time 0), so shots repeat. */
+    public static final Setting CI_SHADER_STILL = ci(new Setting("ci.shader-still", false, false, 0, 0, 1, "",
+        "CI only: the shader look's ripples and sway held still"));
 
     /** Package 12c: CI's A/B of far terrain standing down underground (on: drawn underground too, as in 12b). */
     public static final Setting CI_FAR_NO_UNDERGROUND = ci(new Setting("ci.far-no-underground", false, false, 0, 0, 1, "",
@@ -268,7 +310,7 @@ public final class Speed {
     }
 
     static Integer parse(Setting s, String v) {
-        if (s.key.equals("option.dynamic-lights")) {
+        if (s.key.equals("option.dynamic-lights") || s.key.equals("option.shader")) {
             if (v.equalsIgnoreCase("fast") || v.equalsIgnoreCase("on")) return 1;
             if (v.equalsIgnoreCase("fancy")) return 2;
         }
@@ -313,7 +355,7 @@ public final class Speed {
     public static final String[] PIXEL_SIZE_NAMES = {"medium", "small", "medium", "large"};
 
     public static String show(Setting s) {
-        if (s.key.equals("option.dynamic-lights")) return s.value == 1 ? "fast" : s.value == 2 ? "fancy" : "off";
+        if (s.key.equals("option.dynamic-lights") || s.key.equals("option.shader")) return s.value == 1 ? "fast" : s.value == 2 ? "fancy" : "off";
         if (s.key.equals("option.look")) return s.value == 1 ? "pixel-art" : "normal";
         if (s.key.equals("option.pixel-size")) return PIXEL_SIZE_NAMES[s.value >= 1 && s.value <= 3 ? s.value : 2];
         if (s.bool()) return s.on() ? "on" : "off";
@@ -384,7 +426,7 @@ public final class Speed {
 
     /** Package 9: a switch's value as written in the config file (on/off, or the number; parse reads it back). */
     public static String fileValue(Setting s) {
-        if (s.key.equals("option.dynamic-lights") || s.key.equals("option.look") || s.key.equals("option.pixel-size")) return show(s);
+        if (s.key.equals("option.dynamic-lights") || s.key.equals("option.shader") || s.key.equals("option.look") || s.key.equals("option.pixel-size")) return show(s);
         if (s.bool()) return s.on() ? "on" : "off";
         if (s.key.equals(PARTICLE_DENSITY.key)) return String.valueOf(s.value);
         return s.on() ? String.valueOf(s.value) : "off";

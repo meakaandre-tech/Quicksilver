@@ -51,6 +51,8 @@ final class TerrainPipelines {
     private static final RenderPipeline[][] LIT = new RenderPipeline[2][2];
     /** [plain ? 1 : 0]. */
     private static final RenderPipeline[] WIREFRAME = new RenderPipeline[2];
+    /** Package 14: the shader look's waving plants, [lit ? 1 : 0][plain ? 1 : 0][cutout ? 1 : 0]. */
+    private static final RenderPipeline[][][] LOOK = new RenderPipeline[2][2][2];
 
     static {
         for (int p = 0; p < 2; p++) {
@@ -60,6 +62,28 @@ final class TerrainPipelines {
             }
             WIREFRAME[p] = build(p == 1, false, true);
         }
+        for (int l = 0; l < 2; l++) for (int p = 0; p < 2; p++) for (int c = 0; c < 2; c++) LOOK[l][p][c] = build(p == 1, c == 1, false, false, l == 1, true);
+    }
+
+    /** Package 14: the solid or cutout pipeline with the shader look's waving plants (bind QsLook and Sampler1 after it). */
+    static RenderPipeline lookPipeline(boolean plain, boolean cutout, boolean lit) {
+        return LOOK[lit ? 1 : 0][plain ? 1 : 0][cutout ? 1 : 0];
+    }
+
+    /** Package 14: compiles the look's pipelines (outside any pass, before the terrain draws); the problem, or null. */
+    static String compileLook() {
+        for (RenderPipeline[][] a : LOOK) {
+            for (RenderPipeline[] b : a) {
+                for (RenderPipeline p : b) {
+                    try {
+                        if (RenderSystem.getCompiledPipelineNullable(p) == null) return "pipeline " + p.getLocation() + " did not compile";
+                    } catch (Throwable t) {
+                        return "pipeline " + p.getLocation() + " did not compile: " + t;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     static RenderPipeline pipeline(boolean plain, boolean cutout) {
@@ -204,7 +228,12 @@ final class TerrainPipelines {
     }
 
     private static RenderPipeline build(boolean plain, boolean cutout, boolean wireframe, boolean check, boolean lit) {
-        String name = (plain ? "plain" : "instanced") + (wireframe ? "_wireframe" : cutout ? "_cutout" : "_solid") + (check ? "_check" : "") + (lit ? "_lit" : "");
+        return build(plain, cutout, wireframe, check, lit, false);
+    }
+
+    private static RenderPipeline build(boolean plain, boolean cutout, boolean wireframe, boolean check, boolean lit, boolean look) {
+        String name = (plain ? "plain" : "instanced") + (wireframe ? "_wireframe" : cutout ? "_cutout" : "_solid") + (check ? "_check" : "") + (lit ? "_lit" : "")
+            + (look ? "_look" : "");
         RenderPipeline.Builder b = RenderPipeline.builder()
             .withLocation(Identifier.fromNamespaceAndPath("quicksilver", "pipeline/terrain_" + name))
             .withVertexShader(Identifier.fromNamespaceAndPath("quicksilver", "core/terrain"))
@@ -230,6 +259,7 @@ final class TerrainPipelines {
         if (cutout) b.withShaderDefine("ALPHA_CUTOUT", 0.5f);
         if (wireframe) b.withPolygonMode(PolygonMode.WIREFRAME);
         if (lit) b.withShaderDefine("QUICKSILVER_DYNLIGHTS").withBindGroupLayout(LIGHTS);
+        if (look) b.withShaderDefine("QUICKSILVER_LOOK").withBindGroupLayout(com.meakaandre.quicksilver.look.ShaderLook.LOOK).withBindGroupLayout(BindGroupLayouts.SAMPLER1);
         return b.build();
     }
 

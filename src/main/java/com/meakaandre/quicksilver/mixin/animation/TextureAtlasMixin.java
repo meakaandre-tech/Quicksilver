@@ -34,6 +34,8 @@ public abstract class TextureAtlasMixin implements AtlasFrames {
     @Inject(method = "upload", at = @At("RETURN"))
     private void quicksilver$uploaded(CallbackInfo ci) {
         Animation.atlasUploaded((TextureAtlas) (Object) this);
+        // package 14: the shader look's mask (which sprite is water or a plant), made with the atlas
+        com.meakaandre.quicksilver.look.ShaderLook.atlasUploaded((TextureAtlas) (Object) this, width, height);
     }
 
     @Inject(method = "uploadAnimationFrames", at = @At("HEAD"), cancellable = true)

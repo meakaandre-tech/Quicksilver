@@ -202,6 +202,21 @@ public final class CompactVertex {
             if ((r & 1) != 0) positions++;
             if ((r & 2) != 0) uvs++;
         }
+        if (nudgeUvs()) {
+            int[] t = new int[8];
+            for (int q = 0; q < quads; q++) {
+                long b = o + (long) q * 4 * BYTES;
+                for (int c = 0; c < 4; c++) {
+                    t[c * 2] = MemoryUtil.memGetShort(b + (long) c * BYTES + 12) & 0xFFFF;
+                    t[c * 2 + 1] = MemoryUtil.memGetShort(b + (long) c * BYTES + 14) & 0xFFFF;
+                }
+                nudge(t);
+                for (int c = 0; c < 4; c++) {
+                    MemoryUtil.memPutShort(b + (long) c * BYTES + 12, (short) t[c * 2]);
+                    MemoryUtil.memPutShort(b + (long) c * BYTES + 14, (short) t[c * 2 + 1]);
+                }
+            }
+        }
         return new Converted(out, vertices, positions, uvs, faces);
     }
 
@@ -333,6 +348,29 @@ public final class CompactVertex {
             MemoryUtil.memPutShort(o + 12 + 2L * k, (short) s);
         }
         return rounded;
+    }
+
+    /**
+     * Package 14: while the shader look is on (set by it; a change re-meshes), every quad's UV steps are moved one step
+     * (1/65536 of the atlas: far below a texel) toward the quad's own UV centre, so each corner's UV lies inside its own
+     * sprite and the look's shaders find the sprite (water, a plant) and which edge of it a corner is from the UV alone.
+     * Off: the steps are vanilla's, as before. Both writers (the mesher's and this conversion) do the same, so the mesher's
+     * check against vanilla's compiler still compares like for like.
+     */
+    public static boolean nudgeUvs() {
+        return com.meakaandre.quicksilver.speed.Speed.SHADER.value() > 0;
+    }
+
+    /** Moves the four corners' UV steps ({@code t}: u, v per corner) one step toward their centre (see {@link #nudgeUvs()}). */
+    public static void nudge(int[] t) {
+        for (int k = 0; k < 2; k++) {
+            long sum = (long) t[k] + t[2 + k] + t[4 + k] + t[6 + k];
+            for (int c = 0; c < 4; c++) {
+                long four = 4L * t[c * 2 + k];
+                if (four < sum) t[c * 2 + k] = Math.min(65534, t[c * 2 + k] + 1);
+                else if (four > sum) t[c * 2 + k] = t[c * 2 + k] == 65535 ? 65534 : t[c * 2 + k] - 1;
+            }
+        }
     }
 
     /** Nearest 1/2048 step from -8, or -1 outside -8..24. */

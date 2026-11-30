@@ -74,6 +74,9 @@ public final class Settings {
         low.put(Speed.PARTICLE_DENSITY.key, 50);
         // package 13: dynamic lights are off in every preset (Balanced and Quality take the default, off)
         low.put(Speed.DYNAMIC_LIGHTS.key, 0);
+        // package 14: the shader look and light glow are off in every preset (the look's effects are in none)
+        low.put(Speed.SHADER.key, 0);
+        low.put(Speed.LIGHT_GLOW.key, 0);
         // package 11: the look is Normal in every preset; pixel art's own choices (size, dithering, outlines) are in none
         low.put(Speed.LOOK.key, 0);
         // package 12: far terrain off in Low-end and Balanced (the default); package 12c: 128 chunks in Quality (as cheap as 96 now)

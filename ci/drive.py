@@ -369,6 +369,44 @@ def main():
                 xdo("key", "d")
                 xdo("keyup", "F3")
                 time.sleep(1)
+        # package 14: the shader look's shots (and light glow's), Quicksilver client runs only. Each runs its commands
+        # (server commands; "#client <command>" a client command; "#wait N"), sets the look to its level (off, fast,
+        # fancy; a change re-meshes the world) and takes the shot <scene>.<name>; compare.py checks them against stored
+        # references (the look has no vanilla picture to match), their "vs" shot, the pixel-lock and leaf-gap checks.
+        # "ciShaderAfter" puts everything back for the scenes after it.
+        if mode == "quicksilver" and os.environ.get("RUN", "").startswith("quicksilver") and "2p" not in os.environ.get("RUN", "") and sc.get("ciShaderShots"):
+            level = None
+            for extra in sc["ciShaderShots"]:
+                for cmd in extra.get("commands", []):
+                    if cmd.startswith("#client "):
+                        chat(cmd[8:])
+                        time.sleep(2)
+                    else:
+                        send(cmd)
+                if extra.get("level", "off") != level:
+                    level = extra.get("level", "off")
+                    chat("quicksilver speed option.shader " + level)
+                    time.sleep(3)
+                time.sleep(float(extra.get("settle", 3)))
+                xdo("keydown", "F3")
+                xdo("key", "d")
+                xdo("keyup", "F3")
+                time.sleep(2)
+                p = os.path.join(out, "shots", sid + "." + extra["name"] + ".png")
+                # a shot with moving water or plants never holds still: kept after a few tries (as the animated scenes)
+                entry.setdefault("shaderShots", {})[extra["name"]] = steady_shot(p, tries=int(extra.get("tries", 2)))
+            chat("quicksilver speed option.shader off")
+            time.sleep(3)
+            for cmd in sc.get("ciShaderAfter", []):
+                if cmd.startswith("#client "):
+                    chat(cmd[8:])
+                    time.sleep(2)
+                else:
+                    send(cmd)
+            xdo("keydown", "F3")
+            xdo("key", "d")
+            xdo("keyup", "F3")
+            time.sleep(1)
         # package 12: far terrain steps, Quicksilver client runs only (the measure runs keep every switch off). Each step is a
         # server command, "#client <command>", "#wait <s>", or: "#far <chunks>|off" (sets far terrain and, when on, waits
         # for its "settled" line: every wanted tile made and copied in), "#shot <name>" (a steady shot <scene>.<name>),

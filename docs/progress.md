@@ -74,6 +74,9 @@ Squash-merged into main 2026-11-28 (branch full run 46162284047 green); main's r
 flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 58 min); see "12c follow-ups" below,
 "Decisions for Andre" there.
 
+**Package 14** (a built-in, pixel-locked shader look, Off/Fast/Fancy, and light glow): see "Package 14" below,
+"Decisions for Andre" there. Squash-merged into main 2026-12-01 (branch full run 46489195648 green, 62 min).
+
 **Still to do, in order:** R2 (laptop bench,
 `docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
 `preset=low-end` turns on more; add pixel art against Normal), R (release: laptop bench, then Modrinth).
@@ -83,6 +86,110 @@ flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 
 **Later, after the release:** phase 2 beyond P2-4 (P2-5, P2-6). P2-3b stays shelved (branch `p2-3b`).
 
 Everything below this section is history where it disagrees with it (SIFTEC suites, strict limits, the old plan).
+
+## Package 14: shader look (2026-11-30, branch `package-14`)
+
+**What it is.** A "shader-ish" look of Quicksilver's own (it doesn't run Iris packs), off by default and in every preset:
+the "Shader" row (Off / Fast / Fancy, with a tooltip), `/qs speed option.shader off|fast|fancy`, `option.shader` in the
+config, and one switch per effect (`option.shader-water`, `-plants`, `-sky`, `-shadows`, `-reflections`, `-rays`). Light
+glow is its own switch in the Lighting row (`option.light-glow`, off). Code: `look/ShaderLook` (settings, the shared
+uniform block, the look mask: one texel per atlas tile naming what the sprite is), `look/ScreenPasses`, `look/ShadowMap`,
+`look/LightGlow`, the `QUICKSILVER_LOOK` variant of `terrain.vsh`, and the `qs_look_*` / `qs_glow*` shaders. Clean room:
+the ideas are the usual ones (ripples, a Fresnel sky reflection, a glint, sway, a shadow map, screen-space reflections,
+radial god rays); the code, constants and hash are Quicksilver's own.
+
+- **Pixel water (Fast).** A second pass over the frame's translucent runs picks the water tiles out by the mask and
+  draws over them, out to about 64 blocks (farther only toward a low sun, for its glint): ripples per texture pixel in steps of time, the sky's reflection with a Fresnel term, the sun's and
+  moon's glint, a shift toward the water's own (vanilla biome) colour at grazing angles; under water and in caves it
+  fades. The water mesh is untouched, so biome colours, cauldrons and Improved Transparency are vanilla's.
+- **Waving plants (Fast).** In the terrain vertex shader: leaves, grass, flowers, crops, vines and cane move whole
+  texture pixels, tall plants more at the top, bottoms on the ground; corners shared by leaf blocks get the same phase
+  (worked out from the corner's exact integer pixel position, so nothing opens at any block or wrap), within 48 blocks.
+- **Sky and sunsets (Fast).** The game's own sky drawn in richer colours (deeper blue by day, warmer and stronger
+  sunsets); a colour scaled down stays dark at night; clouds keep theirs. Fancy adds a banded glow over the sky's pixels
+  only (a depth-tested pass).
+- **Shadows (Fancy).** A 1024 shadow map over 64 blocks (one map texel per texture pixel) from the sun, or the moon at
+  night, snapped to world texels and looked up at texel centres, so edges step in texture pixels; they fade out by 32
+  blocks.
+- **Reflections (Fancy).** Screen-space, 24 steps along the reflected ray in a copy of the frame; the sky where the ray
+  leaves the screen.
+- **God rays (Fancy).** Radial, from the sun's place on the screen, through the sky's pixels; 16 even brightness steps.
+- **Light glow.** A disc around each light block (up to 64 nearest), blocky in 1/16-block steps, with or without dynamic
+  lights; dimmer by day.
+
+**Cost** (speed runs, frame time on/off in the water_glass scene, the lights scene for glow; full run 46426639510,
+old-GPU / full): Fast 1.044 / 1.035, Fancy 1.474 / 1.456. Each effect against the level without it: water 1.055 /
+1.020, plants 1.002 / 0.997, sky (Fast) 0.993 / 0.998 (free: the game's own sky), shadows 1.142 / 1.127, reflections
+1.088 / 1.092, rays 1.034 / 1.031; light glow 1.097 / 1.088. Shadows at 64 and 96 blocks cost 3.4 / 2.6% and 5.9 / 6.2%
+more than at 32. Gates (`ci/speed-gates.json`): Fast at most 1.10 on the old-GPU profile, Fancy at most 1.60 on both.
+
+**Tried and dropped:** the sky as a pass over the whole screen (10% on the old-GPU profile; then depth-tested, 5%; now
+the game's own sky colours for Fast, nothing extra); five ripple values a pixel (three at Fancy now, one at Fast, its tilt from the cell's own random numbers); the plants' mask read for
+every terrain vertex (only within 48 blocks now); shadows to 64 blocks on a 2048 map (27-30%; 32 blocks on 1024 now);
+opaque leaves for the leaf-gap shots (the mesher check doesn't know the option); a float wave position wrapped every
+4096 blocks (seams at x = 0 and every wrap; whole numbers now); the water fragment reading the look mask and the frame's
+depth for every pixel (Fast read 1.09 to 1.11; the vertex shader picks the water quads and the depth is tested before the
+shader now: 1.04); thunder in the leaf-gap shot (rain drips on the leaves of the far shot that follows).
+
+**CI.** With the look off every shot stays inside today's limits (the look adds nothing while off: no pass, no mask, no
+UV change). Shots (`ciShaderShots` in core.json, Quicksilver's old-GPU, full and Vulkan runs; references in
+`ci/references/core/`, limits in `ci/shader-limits.json`, the time held still with `ci.shader-still` so they repeat):
+ocean at noon and at sunset (Off, Fast, Fancy), a river through a forest, a swamp, a plains field with wheat, a forest's
+shadows at noon (Off, Fast, Fancy), water reflecting a built wall, pixel art over the look, far terrain with the look,
+and light glow in the lights scene (none, glow, glow with dynamic lights). Each "vs" shot must differ from its pair by at
+least 0.3% (the effect drew). Checks: the pixel lock (water: the debug view's edges on one lattice; shadows: the shadow's
+edges on the floor texture's own lattice, a bar's shadow on a stone floor seen from close), the leaf gap (no more red
+through a leaf wall with sway than without). The two-phase run takes no shader shots (its look is the old-GPU code).
+
+**Limits** (`ci/shader-limits.json`, the rule: twice the largest sample, at least 0.001, rounded up to 0.0005;
+Off and Fast references from full run 46355458816 and samples from five full runs; Fancy references from 46376273280 and
+samples from two): 0.0025 to 2.36% by shot (the water and
+leaves move in vanilla's own texture animation even with the look's time held still). Far limits that rose, by the rule
+on vanilla's noise: `far_nether.far_off` 0.099 (ash in the nether's air; its steps now run with ticks frozen, which
+stopped the lava that flowed 1.36% between runs), `far_flight.start` 0.0095 (a turtle). Details in docs/ci-limits.md,
+"Package 14".
+
+**Run time.** 1,070 runner-minutes a full run (12c follow-ups: 1,002): the look's shots and two more speed jobs. With
+four core shards, six speed jobs, one longest-first client list and the server suite first, full runs took 59 to 64 min
+(46426639510: 63, 46438227881: 64, 46451077696: 66, 46476810819: 61, 46489195648: 62); GitHub's 20 runners make 54 min
+the floor at this size, and it doesn't always start a matrix in the order given. Under an hour is not reliably met; the
+next cut would be fewer A/B rounds in the speed jobs or the shader shots in fewer profiles (both Andre's call).
+
+**Review** (a fresh agent, on the branch before its last runs). Fixed: the shadow grid's snap had the wrong sign (the
+grid moved with the camera); sway and ripple phases from a float position wrapped every 4096 / 1024 blocks (a seam at
+x = 0 and every wrap; whole-number phases now); the sections the occlusion pass draws late cast no shadow (they do on
+the plain path; on the indirect path from the next frame); light glow kept running after the look failed; the mask was
+made with the look off (now only once the look or glow is on); the shadow map and frame copy stayed allocated (let go
+when off); a well-known hash's constants in the water (Quicksilver's own integer mix now); white ripple crests on night
+and cave water; god rays dithered per pixel; the glow a smooth disc (blocky now); CI shots not repeatable (time held
+still); the sky state copied every frame with the look off. Left: far terrain's water gets no look (decision 5); on the
+indirect path late sections cast from the next frame (decision 3).
+
+**Decisions for Andre** (each the safest that can be undone; how to switch is in each line)
+1. **Fast's sky is the game's own sky in richer colours**; the banded glow pass is Fancy only. Alternative: the pass at
+   Fast too (5% on the old-GPU profile). Switch: `SkyStateLookMixin`, `ScreenPasses.afterWater`.
+2. **Shadows to 32 blocks on a 1024 map.** Alternatives: 64 (+3 to 4%) or 96 (+5 to 7%). Switch: `ShadowMap.DISTANCE`,
+   `SIZE` (16 texels a block: SIZE = 32 x DISTANCE).
+3. **Terrain casts; entities don't**, and the casters are the sections drawn this frame (on the indirect path the late
+   occlusion pass's sections cast from the next frame). Switch: `ShadowMap.draw`, `TerrainRenderer.drawSolidAgain`.
+4. **Plants sway within 48 blocks only** (a pixel or two, invisible further). Switch: `terrain.vsh`, `qs_look_shadow.vsh`.
+5. **Far terrain's water gets no look** (near sections only). Alternative: a far-water variant. Switch: none yet.
+6. **Glass in front of water hides the water overlay** (the overlay is depth-tested against the frame). Switch:
+   `qs_look_water.fsh`.
+7. **A UV nudge while the look is on** (each corner's UV a step toward the quad's centre, so swaying quads never sample
+   a neighbour's pixels); turning the look on or off re-meshes. Switch: `CompactVertex.nudgeUvs`.
+8. **God rays and light glow step in even bands** (they are in the air, with no texture grid to snap to). Switch:
+   `qs_look_rays.fsh`, `qs_glow.fsh`.
+9. **No shader shots in the two-phase run** (run time). Switch: `ci/drive.py`, `ci/compare.py` ("2p").
+10. **far_nether's far steps run with ticks frozen** (lava kept flowing into the cleared space, 1.36% between runs).
+    Switch: `far.json`.
+11. **Light glow off by default, in the Lighting row**, with or without dynamic lights. Switch: `option.light-glow`.
+12. **The water look reaches about 64 blocks** (fading from 56 to 72), and farther only toward a low sun or moon (its
+    glint at sunrise and sunset); beyond that the water is vanilla's. Alternative: all water in view (Fast read 1.10 to
+    1.11 against its 1.10 gate). Switch: `qs_look_water.vsh` (`near`, `glint`), `qs_look_water.fsh`.
+13. **Four core shards** (lights and renderer_off in the fourth, flythrough and flat_plants in the third) **and a full run's
+    client jobs in one list, longest first** (run time: 62 to 64 min with three shards and the look's shots). Switch:
+    `ciShard` in core.json, the matrices in `.github/workflows/build.yml`.
 
 ## 12c follow-ups (2026-11-29, branch `fix-12c`)
 

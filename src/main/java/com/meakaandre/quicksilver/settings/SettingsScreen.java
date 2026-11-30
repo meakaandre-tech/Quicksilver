@@ -40,6 +40,14 @@ public final class SettingsScreen extends OptionsSubScreen {
         TEXT.put(Speed.PARTICLE_DENSITY.key, new String[] {"Particle density", "Makes only this share of new particles. Changes the look."});
         TEXT.put(Speed.DYNAMIC_LIGHTS.key, new String[] {"Dynamic lights", "Torches and lanterns you hold or drop, burning mobs and lit arrows light up what's around them. Fast: the 8 nearest, on blocks. Fancy: the 32 nearest, on mobs and chests too. Changes the look."});
         TEXT.put(Speed.LOOK.key, new String[] {"Look", "Normal, or Pixel art: the world drawn small in a limited palette of vanilla's own colours, dithered, with dark outlines on exposed block edges, and scaled up with sharp pixels. The HUD, menus and text stay sharp. Draws fewer pixels, so it is usually faster. Changes the look."});
+        TEXT.put(Speed.SHADER.key, new String[] {"Shader", "A built-in shader look, blocky like Minecraft: every effect snaps to the 16-per-block texture pixels. Fast: pixel water with ripples, sky reflection and sun glint, waving plants, warmer sunsets. Fancy: also blocky sun and moon shadows, water reflections and god rays, for stronger GPUs. Off: none. Changes the look."});
+        TEXT.put(Speed.SHADER_WATER.key, new String[] {"Pixel water", "Shader: water ripples in texture-pixel steps, reflects the sky and glints in the sun and moon. Changes the look."});
+        TEXT.put(Speed.SHADER_PLANTS.key, new String[] {"Waving plants", "Shader: leaves, grass, flowers, crops, vines and sugar cane sway in pixel steps with the wind. Changes the look."});
+        TEXT.put(Speed.SHADER_SKY.key, new String[] {"Sky and sunsets", "Shader: warmer, softer sunrises and sunsets and a slightly richer daytime sky; nights stay dark. Changes the look."});
+        TEXT.put(Speed.SHADER_SHADOWS.key, new String[] {"Shadows", "Shader, Fancy: blocky shadows from the sun and moon, snapped to texture pixels, fading out with distance. Changes the look."});
+        TEXT.put(Speed.SHADER_REFLECTIONS.key, new String[] {"Reflections", "Shader, Fancy: water reflects nearby terrain and mobs in texture pixels, and the sky where nothing is on screen. Changes the look."});
+        TEXT.put(Speed.SHADER_RAYS.key, new String[] {"God rays", "Shader, Fancy: light beams from the sun through leaves and gaps, fading at night. Changes the look."});
+        TEXT.put(Speed.LIGHT_GLOW.key, new String[] {"Light glow", "A soft glow around torches, lanterns, lava, glowstone and other light sources, with or without dynamic lights. Changes the look."});
         TEXT.put(Speed.PIXEL_SIZE.key, new String[] {"Pixel size", "How big pixel art's pixels are: Small, Medium or Large (the same at any window size). Changes the look."});
         TEXT.put(Speed.PIXEL_DITHER.key, new String[] {"Dithering", "Pixel art: in-between shades drawn as a fixed pattern of two palette colours. Changes the look."});
         TEXT.put(Speed.PIXEL_OUTLINES.key, new String[] {"Outlines", "Pixel art: a dark one-pixel line on exposed block edges (none between blocks that join). Changes the look."});
@@ -75,11 +83,15 @@ public final class SettingsScreen extends OptionsSubScreen {
         Speed.PARTICLE_DISTANCE.key, new int[] {0, 8, 12, 16, 24, 32},
         Speed.PARTICLE_DENSITY.key, new int[] {100, 75, 50, 25, 10},
         Speed.DYNAMIC_LIGHTS.key, new int[] {0, 1, 2},
+        Speed.SHADER.key, new int[] {0, 1, 2},
         Speed.FAR_TERRAIN.key, Speed.FAR_TERRAIN_CHOICES,
         Speed.PIXEL_SIZE.key, new int[] {1, 2, 3});
 
     /** Package 11: the Look section's buttons. */
     static final List<Speed.Setting> LOOK_ROW = List.of(Speed.LOOK, Speed.PIXEL_SIZE, Speed.PIXEL_DITHER, Speed.PIXEL_OUTLINES);
+    /** Package 14: the Shader section's buttons (the look, then each effect). */
+    static final List<Speed.Setting> SHADER_ROW = List.of(Speed.SHADER, Speed.SHADER_WATER, Speed.SHADER_PLANTS, Speed.SHADER_SKY,
+        Speed.SHADER_SHADOWS, Speed.SHADER_REFLECTIONS, Speed.SHADER_RAYS);
 
     private CycleButton<Preset> presetButton;
     private final Map<String, CycleButton<Integer>> speedButtons = new LinkedHashMap<>();
@@ -121,6 +133,12 @@ public final class SettingsScreen extends OptionsSubScreen {
         for (Speed.Setting s : LOOK_ROW) look.add(speedButton(s, locked));
         addRows(look);
 
+        // package 14: the shader look (off in every preset) and each of its effects (in no preset)
+        this.list.addHeader(Component.literal("Shader"));
+        List<AbstractWidget> shader = new ArrayList<>();
+        for (Speed.Setting s : SHADER_ROW) shader.add(speedButton(s, locked));
+        addRows(shader);
+
         // package 12: far terrain (off in Low-end and Balanced, 128 chunks in Quality since package 12c)
         this.list.addHeader(Component.literal("Far terrain"));
         List<AbstractWidget> far = new ArrayList<>();
@@ -134,11 +152,13 @@ public final class SettingsScreen extends OptionsSubScreen {
         this.list.addHeader(Component.literal("Lighting"));
         List<AbstractWidget> row = new ArrayList<>();
         row.add(speedButton(Speed.DYNAMIC_LIGHTS, locked));
+        // package 14: light glow (off in every preset)
+        row.add(speedButton(Speed.LIGHT_GLOW, locked));
         addRows(row);
 
         this.list.addHeader(Component.literal("Speed options (change the look)"));
         row = new ArrayList<>();
-        for (Speed.Setting s : Speed.all().values()) if (!s.approximation && s != Speed.DYNAMIC_LIGHTS && s != Speed.FAR_TERRAIN && s != Speed.FAR_CACHE && s != Speed.FAR_SEEN && !LOOK_ROW.contains(s)) row.add(speedButton(s, locked));
+        for (Speed.Setting s : Speed.all().values()) if (!s.approximation && s != Speed.DYNAMIC_LIGHTS && s != Speed.LIGHT_GLOW && s != Speed.FAR_TERRAIN && s != Speed.FAR_CACHE && s != Speed.FAR_SEEN && !LOOK_ROW.contains(s) && !SHADER_ROW.contains(s)) row.add(speedButton(s, locked));
         addRows(row);
 
         this.list.addHeader(Component.literal("Shortcuts you can't see"));
@@ -169,7 +189,7 @@ public final class SettingsScreen extends OptionsSubScreen {
     }
 
     static String show(Speed.Setting s, int v) {
-        if (s == Speed.DYNAMIC_LIGHTS) return v == 1 ? "Fast" : v == 2 ? "Fancy" : "Off";
+        if (s == Speed.DYNAMIC_LIGHTS || s == Speed.SHADER) return v == 1 ? "Fast" : v == 2 ? "Fancy" : "Off";
         if (s == Speed.LOOK) return v == 1 ? "Pixel art" : "Normal";
         if (s == Speed.PIXEL_SIZE) return v == 1 ? "Small" : v == 3 ? "Large" : "Medium";
         if (s.max == 1) return v != 0 ? "On" : "Off";

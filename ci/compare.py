@@ -286,6 +286,197 @@ def light_check(name, scenes, runs, rep, sd, failures, lines):
         lines.extend(rows)
 
 
+# package 14: the shader look's shots (docs/ci-limits.md, "Package 14")
+SHADER_MIN_PCT = 0.3
+LOCK_MIN_SHARE = 0.8
+GAP_MAX_EXTRA_PCT = 0.25  # package 14: a one-pixel gap along the leaf wall's block edges is about 0.4% of the shot; the leaves' own holes shift by up to 0.06% as they sway
+
+
+def _edges(x, region=None):
+    h, w = x.shape[:2]
+    if region is None:
+        region = (w // 8, h // 8, w - w // 8, h - h // 8)
+    x0, y0, x1, y1 = region
+    sub = x[y0:y1, x0:x1].astype(np.int32)
+    vx = (np.abs(sub[:, 1:] - sub[:, :-1]).max(axis=2) > 4)
+    vy = (np.abs(sub[1:, :] - sub[:-1, :]).max(axis=2) > 4)
+    # the crosshair in the middle is left out
+    cy, cx = h // 2 - y0, w // 2 - x0
+    vx[max(0, cy - 14):cy + 14, max(0, cx - 14):cx + 14] = False
+    vy[max(0, cy - 14):cy + 14, max(0, cx - 14):cx + 14] = False
+    return np.nonzero(vx)[1].astype(np.float64) + 0.5, np.nonzero(vy)[0].astype(np.float64) + 0.5
+
+
+def _centre(pos, spacing):
+    ph = np.mod(pos, spacing)
+    hist, edges = np.histogram(ph, bins=max(8, int(spacing * 4)), range=(0, spacing))
+    # the offset where most edges fall (wrapping)
+    k = int(np.argmax(hist))
+    return (edges[k] + edges[k + 1]) / 2
+
+
+def _on(pos, spacing, centre):
+    dist = np.abs(np.mod(pos - centre + spacing / 2, spacing) - spacing / 2)
+    return float((dist <= min(0.75, spacing * 0.2)).sum())
+
+
+def _lattice(xs, ys):
+    """The lattice (spacing, x offset, y offset) most edges lie on, and that share: a coarse pass over 2.5-40 pixels,
+    then the best few refined to 0.0005 px (over a 1000-pixel picture a 0.025 px error in the spacing drifts it 4 pixels:
+    package 14's first run read a locked picture at 6 px a texel as 0.49)."""
+    n = len(xs) + len(ys)
+
+    def score(sp):
+        return sum(_on(p, sp, _centre(p, sp)) for p in (xs, ys) if len(p)) / n
+
+    coarse = sorted(((score(sp), float(sp)) for sp in np.arange(2.5, 40.0, 0.05)), reverse=True)[:6]
+    best = (0.0, None)
+    for _, sp0 in coarse:
+        for sp in np.arange(sp0 - 0.05, sp0 + 0.05, 0.0005):
+            sc = score(sp)
+            if sc > best[0]:
+                best = (sc, float(sp))
+    sp = best[1]
+    return best[0], sp, (_centre(xs, sp) if len(xs) else 0.0), (_centre(ys, sp) if len(ys) else 0.0)
+
+
+def lock_score(path, region=None, vs_path=None):
+    """Package 14's pixel-lock check, looking straight down on a flat textured surface: every edge (a step of more than
+    4/255 between neighbouring pixels) of the effect must lie on the projected texture grid, a lattice of one spacing in
+    both directions. Water (ci.shader-debug: the overlay opaque, its own colours alone): the lattice is found from the
+    ripple edges themselves. Shadows (vs_path, the same view without them): the lattice is the floor texture's own, from
+    the view without shadows, and the edges checked are the shadows' alone (where the two differ, opened 3x3 so one-pixel
+    lines of side faces go); a shadow drawn unsnapped falls between the texture's pixels. Returns (share of edge pixels
+    on the lattice, spacing, edge pixels), the share None with too few edges. A blur has edges everywhere (its share near
+    0.4)."""
+    x = load(path)
+    if x is None:
+        return None, None, 0
+    if vs_path is None:
+        xs, ys = _edges(x, region)
+        n = len(xs) + len(ys)
+        if n < 200:
+            return None, None, n
+        share, sp, _, _ = _lattice(xs, ys)
+        return round(share, 4), round(sp, 4), n
+    y = load(vs_path)
+    if y is None or y.shape != x.shape:
+        return None, None, 0
+    fx, fy = _edges(y, region)
+    if len(fx) + len(fy) < 200:
+        return None, None, 0
+    _, sp, cx, cy = _lattice(fx, fy)
+    m = np.abs(x.astype(np.int32) - y.astype(np.int32)).max(axis=2) > 8
+
+    def shift_all(a, op):
+        out = a.copy()
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                out = op(out, np.roll(np.roll(a, dy, axis=0), dx, axis=1))
+        return out
+
+    m = shift_all(shift_all(m, np.logical_and), np.logical_or).astype(np.uint8) * 255
+    xs, ys = _edges(np.stack([m, m, m], axis=2), region)
+    n = len(xs) + len(ys)
+    if n < 100:
+        return None, round(sp, 4), n
+    share = (_on(xs, sp, cx) + _on(ys, sp, cy)) / n
+    return round(share, 4), round(sp, 4), n
+
+
+def red_share(path):
+    """Package 14's leaf gap check: the share of strongly red pixels (the wool wall behind the leaves) in the middle half."""
+    x = load(path)
+    if x is None:
+        return None
+    h, w = x.shape[:2]
+    sub = x[h // 4:3 * h // 4, w // 4:3 * w // 4].astype(np.int32)
+    red = (sub[..., 0] > 140) & (sub[..., 1] < 70) & (sub[..., 2] < 70)
+    return round(float(red.mean() * 100), 4)
+
+
+def shader_check(name, scenes, runs, rep, sd, failures, lines):
+    """Package 14: the shader look's shots ("ciShaderShots", Quicksilver client runs only) against their stored
+    references (ci/references/<suite>/<shot>.png, a .vulkan.png one for the Vulkan run where present) with the limits in
+    ci/shader-limits.json (share of pixels over 8/255, as the picture check); each shot with a "vs" shot must differ from
+    it by at least SHADER_MIN_PCT (the effect drew); "lock" shots must pass the pixel-lock check (lock_score), "gaps"
+    shots the leaf gap check (no more red through the leaves than with the look off); the client log must show the look
+    drawn and never failed. Shots marked "noReference" are checks only."""
+    limits = json.load(open("ci/shader-limits.json")) if os.path.exists("ci/shader-limits.json") else {}
+    rows = []
+    for sc in scenes:
+    # run time (package 14): the two-phase run takes no shader shots (its draw path is the old-GPU one with two phases;
+    # the look is the same code there); the old-GPU, full and Vulkan runs take them
+        if sc.get("skip") or not sc.get("ciShaderShots"):
+            continue
+        for prof, (b, v) in PAIRS.items():
+            if not b.startswith("quicksilver") or "2p" in b or not os.path.isdir(runs.get(b, "")):
+                continue
+            t = logs(runs[b])
+            if "Quicksilver shader look failed" in t:
+                failures.append(f"{name}/{sc['id']}: the shader look failed in {prof} (see client log)")
+            if any(x.get("level", "off") != "off" for x in sc["ciShaderShots"]) and "Quicksilver shader look: on" not in t:
+                failures.append(f"{name}/{sc['id']}: the shader look never drew in {prof} (no 'Quicksilver shader look: on' line)")
+        for extra in sc["ciShaderShots"]:
+            shot_id = sc["id"] + "." + extra["name"]
+            res = sd.setdefault("shader", {}).setdefault(shot_id, {})
+            limit = limits.get(name, {}).get(shot_id)
+            for prof, (b, v) in PAIRS.items():
+                if not b.startswith("quicksilver") or "2p" in b or not os.path.isdir(runs.get(b, "")):
+                    continue
+                got = os.path.join(runs[b], "shots", shot_id + ".png")
+                if not os.path.exists(got):
+                    failures.append(f"{name}/{shot_id}: no {prof} shader screenshot")
+                    continue
+                vs = None
+                if extra.get("vs"):
+                    vs = diff(got, os.path.join(runs[b], "shots", sc["id"] + "." + extra["vs"] + ".png"))
+                    if vs is None or vs["pct"] < SHADER_MIN_PCT:
+                        failures.append(f"{name}/{shot_id}: {prof} differs from {extra['vs']} on only {vs and vs['pct']}% of pixels (at least {SHADER_MIN_PCT}%): the effect didn't show")
+                note = ""
+                if extra.get("lock"):
+                    vs_shot = os.path.join(runs[b], "shots", sc["id"] + "." + extra["vs"] + ".png") if extra["lock"] == "shadow" and extra.get("vs") else None
+                    share, spacing, n = lock_score(got, region=tuple(extra["lockRegion"]) if extra.get("lockRegion") else None, vs_path=vs_shot)
+                    note = f"pixel-locked {share} (lattice {spacing} px, {n} edge pixels; at least {LOCK_MIN_SHARE})"
+                    if share is None or share < LOCK_MIN_SHARE:
+                        failures.append(f"{name}/{shot_id}: {prof} {extra['lock']} edges are not on the texture grid: {note}")
+                if extra.get("gaps"):
+                    on, off = red_share(got), red_share(os.path.join(runs[b], "shots", sc["id"] + "." + extra["gaps"] + ".png"))
+                    note = f"red through the leaves {on}% (look off {off}%, at most + {GAP_MAX_EXTRA_PCT})"
+                    if on is None or off is None or on > off + GAP_MAX_EXTRA_PCT:
+                        failures.append(f"{name}/{shot_id}: {prof} gaps opened between leaf blocks: {note}")
+                if extra.get("noReference"):
+                    res[prof] = {"vs": vs, "note": note}
+                    rows.append(f"| {shot_id} | {PROFILE_NAMES[prof]} | (check only) | | {vs['pct'] if vs else ''} | {note} |")
+                    continue
+                ref = os.path.join("ci", "references", name, shot_id + ".png")
+                vref = os.path.join("ci", "references", name, shot_id + ".vulkan.png")
+                if prof == "vulkan" and os.path.exists(vref):
+                    ref = vref
+                if not os.path.exists(ref):
+                    os.makedirs(os.path.join(rep, "new-references", name), exist_ok=True)
+                    shutil.copy(got, os.path.join(rep, "new-references", name, f"{shot_id}-{prof}.png"))
+                    failures.append(f"{name}/{shot_id}: no stored reference in {ref} (this run's shot is in new-references for review)")
+                    res[prof] = {"reference": None, "vs": vs}
+                    rows.append(f"| {shot_id} | {PROFILE_NAMES[prof]} | missing | {limit} | {vs['pct'] if vs else ''} | {note} |")
+                    continue
+                d = diff(got, ref, os.path.join(rep, "diff", f"{name}-{shot_id}-{prof}-reference.png"))
+                res[prof] = {"reference": d, "vs": vs, "note": note}
+                key = shot_id + ".vulkan" if prof == "vulkan" and (shot_id + ".vulkan") in limits.get(name, {}) else shot_id
+                lim = limits.get(name, {}).get(key)
+                if lim is None:
+                    failures.append(f"{name}/{shot_id}: no shader limit in ci/shader-limits.json")
+                elif d["pct"] > lim:
+                    failures.append(f"{name}/{shot_id}: {prof} differs from its stored reference on {d['pct']}% of pixels (limit {lim}%)")
+                rows.append(f"| {shot_id} | {PROFILE_NAMES[prof]} | {d['pct']} | {lim} | {vs['pct'] if vs else ''} | {note} |")
+    if rows:
+        lines.append("")
+        lines.append("Shader look (package 14) against stored references, % of pixels over 8/255; then against its \"vs\" shot (at least " + str(SHADER_MIN_PCT) + "%) and the checks:\n")
+        lines.append("| shot | profile | reference % | limit % | vs % | check |")
+        lines.append("|---|---|---|---|---|---|")
+        lines.extend(rows)
+
+
 def outline_check(path):
     """Package 11: the pixel art outline check on spawn.pixel_outline (a flat stone floor, 49 x 49 blocks, with one gold
     block on it, seen from above at 60 degrees). The floor away from the block (more than OUTLINE_MARGIN pixels from the
@@ -1193,6 +1384,7 @@ def main():
         lod_check(name, scenes, runs, rep, sd, failures, lines)
         light_check(name, scenes, runs, rep, sd, failures, lines)
         pixel_check(name, scenes, runs, rep, sd, failures, lines)
+        shader_check(name, scenes, runs, rep, sd, failures, lines)
         lines.append("")
         if not QUICK:
             lines.append("Measure runs (Quicksilver loaded, every module off) against vanilla's run of the same profile: % of pixels over"

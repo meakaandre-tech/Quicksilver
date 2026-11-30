@@ -50,20 +50,20 @@ jobs:
           # (SIFTEC is cancelled).
           if [ $mode = full ]; then
             # package 4b: two more core runs with only the bench-only jar, on plain Fabric and next to Sodium
-            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-old","shard":3},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"core","run":"speed-full","shard":3},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
+            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3,4],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-old","shard":3},{"suite":"core","run":"speed-old","shard":4},{"suite":"core","run":"speed-old","shard":5},{"suite":"core","run":"speed-old","shard":6},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"core","run":"speed-full","shard":3},{"suite":"core","run":"speed-full","shard":4},{"suite":"core","run":"speed-full","shard":5},{"suite":"core","run":"speed-full","shard":6},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
             server_suites='["core","terralith"]'
           else
-            matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","vanilla-a","vanilla-b"],"shard":[1,2,3]}'
+            matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","vanilla-a","vanilla-b"],"shard":[1,2,3,4]}'
             # package 2b: a commit with [vulkan] in its message adds the Vulkan pair (vanilla-vk, quicksilver-vk) to a
             # quick run, to work on Vulkan-only behaviour without the whole full matrix
             case "$MESSAGE" in *"[vulkan]"*)
-              matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","quicksilver-vk","vanilla-a","vanilla-b","vanilla-vk"],"shard":[1,2,3]}'
+              matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","quicksilver-vk","vanilla-a","vanilla-b","vanilla-vk"],"shard":[1,2,3,4]}'
               echo "quick_vulkan=1" >> "$GITHUB_OUTPUT";;
             esac
             # package A: [speed] adds the two speed runs (ci/speed-compare.py) to a quick run, after [vulkan] (which sets
             # the whole matrix), so the two can be combined
             case "$MESSAGE" in *"[speed]"*)
-              matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).extend([{"suite":"core","run":r,"shard":k} for r in ("speed-old","speed-full") for k in (1,2,3)]); print(json.dumps(m,separators=(",",":")))');;
+              matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).extend([{"suite":"core","run":r,"shard":k} for r in ("speed-old","speed-full") for k in (1,2,3,4,5,6)]); print(json.dumps(m,separators=(",",":")))');;
             esac
             # package A: [create] adds the Create + Flywheel smoke job (ci/create-smoke.py) to a quick run
             case "$MESSAGE" in *"[create]"*)
@@ -96,7 +96,7 @@ jobs:
           # the rest in `client-short`, which waits for the one-minute `queue` job, so the long jobs (and the fly-over
           # groups) take GitHub's ~20 runners first and the short ones fill in behind them (package 11's run: the 34-min
           # speed-full job got a runner only 26 min in)
-          short=$(echo "$matrix" | python3 -c 'import json,sys
+          short=$(echo "$matrix" | QS_MODE="$mode" python3 -c 'import json,sys,os
           m=json.load(sys.stdin)
           L=("quicksilver-","measure-","speed-")
           inc=[{"suite":su,"run":r,"shard":k} for su in m.get("suite",[]) for r in m.get("run",[]) for k in m.get("shard",[])]+m.get("include",[])
@@ -105,14 +105,22 @@ jobs:
           rest=[i for i in inc if i not in long]
           # 12c follow-up: longest first in each list (their minutes in full run 46257021859), so GitHub (which starts a
           # matrix in its order) ends the run with short jobs, not a 20-minute one started late
-          est={"speed-old3":27,"speed-full3":27,"speed-old2":24,"speed-full2":24,"far-flight0":20,"measure-full2":21,"measure-old2":21,"measure-vk2":21,"far-terralith2":16,"far-terralith1":16,"far-default0":14,"vanilla-a2":13,"vanilla-b2":13,"vanilla-old2":13,"vanilla-vk2":13,"preset-low-old0":12,"preset-balanced-old0":13,"preset-quality-old0":12,"far-amplified0":11,"measure-old3":11,"measure-full3":11,"measure-vk3":11}
+          est={"bench-plain0":9,"bench-sodium0":9,"far-vanilla0":8,"far-nullscape0":8,"far-flat0":6,"far-largebiomes0":5,"quicksilver-smoke0":4,"sp-quicksilver0":3,"conflict-sodium0":2,"conflict-iris0":2,"speed-old3":18,"speed-full3":18,"speed-old2":18,"speed-full2":18,"speed-old5":18,"speed-full5":18,"speed-old6":13,"speed-full6":13,"speed-old4":16,"speed-full4":16,"far-flight0":20,"far-terralith2":16,"far-terralith1":16,"far-default0":14,"preset-low-old0":12,"preset-balanced-old0":13,"preset-quality-old0":12,"far-amplified0":11,}
           def mins(i):
               r=i["run"]+str(i["shard"])
               if r in est: return est[r]
-              if i["run"].startswith("quicksilver-"): return {1:19,2:21,3:18}.get(i["shard"],10)
+              # package 14 (run time): four core shards (lights and renderer_off in the fourth, flythrough and flat_plants in the third)
+              if i["run"] == "quicksilver-2p-old": return {1:15,2:18,3:14,4:12}.get(i["shard"],10)
+              if i["run"].startswith("quicksilver-"): return {1:20,2:18,3:14,4:19}.get(i["shard"],10)
+              if i["run"].startswith("measure-"): return {1:12,2:18,3:13,4:9}.get(i["shard"],10)
+              if i["run"].startswith("vanilla-"): return {1:8,2:11,3:8,4:6}.get(i["shard"],8)
               if i["run"].startswith(("speed-","measure-")): return 18
               if i["run"].startswith("vanilla-"): return 9
               return 8
+          # package 14 (run time): in a full run every client job is in the one list, longest first, so the 13-minute
+          # vanilla jobs no longer start after the queue job and end the run
+          if os.environ.get("QS_MODE") == "full":
+              long, rest = long + rest, []
           long.sort(key=mins, reverse=True)
           rest.sort(key=mins, reverse=True)
           print(json.dumps({"include":long},separators=(",",":"))); print(json.dumps({"include":rest},separators=(",",":")) if rest else "")')
@@ -413,7 +421,9 @@ jobs:
           if-no-files-found: ignore
 
   client:
-    needs: [mode, build, core-world, worlds]
+    # package 14 (run time): after server-base too (a minute in), so the server suite's long jobs (fly-overs, perf) are
+    # queued before the client list and don't start last
+    needs: [mode, build, core-world, worlds, server-base]
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.core-world.result == 'success' && needs.worlds.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -609,7 +619,8 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -q -m "CI logs for ${GITHUB_SHA} (${GITHUB_REF_NAME}, ${{ needs.mode.outputs.mode }})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$logs"
+          # package 14: two runs of one branch finishing together raced for the branch ("cannot lock ref"): tried again
+          for i in 1 2 3 4 5; do git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$logs" && break; sleep $((10 * i)); done
       - name: Fail on a wrong picture or a rise in counts
         shell: bash
         run: test "${{ steps.compare.outputs.status }}" = "0"
@@ -922,7 +933,8 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add -A && git commit -q -m "Server suite logs for ${GITHUB_SHA} (${GITHUB_REF_NAME})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$logs"
+          # package 14: two runs of one branch finishing together raced for the branch ("cannot lock ref"): tried again
+          for i in 1 2 3 4 5; do git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$logs" && break; sleep $((10 * i)); done
       - name: Fail on any Quicksilver-only difference or a harness that doesn't repeat
         shell: bash
         run: test "${{ steps.compare.outputs.status }}" = "0"

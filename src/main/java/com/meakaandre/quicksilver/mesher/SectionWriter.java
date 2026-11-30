@@ -77,6 +77,8 @@ final class SectionWriter {
                 || Float.floatToRawIntBits(CompactVertex.decodeUv(sv)) != Float.floatToRawIntBits(pv)) uvRounded++;
         }
         sprites.quad(u, v, layer == 1);
+        // package 14: the shader look's UV nudge (CompactVertex.nudgeUvs()), after the rounding counts (as the conversion)
+        if (CompactVertex.nudgeUvs()) CompactVertex.nudge(t);
         Layer l = layers[layer];
         l.origin(origin);
         l.positionsRounded += posRounded;
@@ -165,6 +167,8 @@ final class SectionWriter {
                 || Float.floatToRawIntBits(CompactVertex.decodeUv(sv)) != Float.floatToRawIntBits(pv)) uvRounded++;
         }
         sprites.quadSums(uSum, vSum, layer == 1);
+        // package 14: the shader look's UV nudge (CompactVertex.nudgeUvs()), after the rounding counts (as the conversion)
+        if (CompactVertex.nudgeUvs()) CompactVertex.nudge(t);
         Layer l = layers[layer];
         l.origin(origin);
         l.positionsRounded += posRounded;

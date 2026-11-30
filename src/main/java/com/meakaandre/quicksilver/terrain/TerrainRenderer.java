@@ -119,6 +119,8 @@ public final class TerrainRenderer {
         int[] bases = new int[8];
         /** Where each section layer's indices start in the arena, in bytes. */
         long[] offsets = new long[8];
+        /** The section layers in draw order (package 14: the look's water pass skips those without water). */
+        TerrainStore.Entry[] es = new TerrainStore.Entry[8];
         int n;
         final List<DynamicGpuData.IndexedDraw> commands = new ArrayList<>();
         int commandStart;
@@ -136,12 +138,14 @@ public final class TerrainRenderer {
             return this.arena == arena && this.type == type && this.region == region;
         }
 
-        void add(int count, int base, long offset) {
+        void add(int count, int base, long offset, TerrainStore.Entry e) {
             if (n == counts.length) {
                 counts = Arrays.copyOf(counts, n * 2);
                 bases = Arrays.copyOf(bases, n * 2);
                 offsets = Arrays.copyOf(offsets, n * 2);
+                es = Arrays.copyOf(es, n * 2);
             }
+            es[n] = e;
             counts[n] = count;
             bases[n] = base;
             offsets[n] = offset;
@@ -172,6 +176,8 @@ public final class TerrainRenderer {
     private static final List<ArenaDraws>[] FRAME = new List[] {new ArrayList<ArenaDraws>(), new ArrayList<ArenaDraws>()};
     private static final List<DynamicGpuData.ChunkSectionInfo> INSTANCES = new ArrayList<>();
     private static GpuBufferSlice instanceSlice;
+    /** Package 14: this frame's solid and cutout terrain is drawn with the shader look's waving plants. */
+    private static boolean lookFrame;
     /** This frame's one Quicksilver command list (indirect path), all layers and arenas back to back, and its slice. */
     private static final List<DynamicGpuData.IndexedDraw> COMMANDS = new ArrayList<>();
     private static GpuBufferSlice commandSlice;
@@ -262,6 +268,21 @@ public final class TerrainRenderer {
             FarLayer.fail("preparing far terrain", t);
         }
         if (!Terrain.drawing()) return;
+        // package 14: the shader look's block for this frame (waving plants read it in the terrain pass)
+        lookFrame = false;
+        try {
+            com.meakaandre.quicksilver.look.ShaderLook.prepareFrame(RenderSystem.getDevice(), com.meakaandre.quicksilver.speed.Speed.camX,
+                com.meakaandre.quicksilver.speed.Speed.camY, com.meakaandre.quicksilver.speed.Speed.camZ,
+                net.minecraft.client.Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+            if (com.meakaandre.quicksilver.look.ShaderLook.plants() && com.meakaandre.quicksilver.look.ShaderLook.ubo() != null
+                && com.meakaandre.quicksilver.look.ShaderLook.maskView() != null) {
+                String problem = TerrainPipelines.compileLook();
+                if (problem != null) throw new IllegalStateException(problem);
+                lookFrame = true;
+            }
+        } catch (Throwable t) {
+            com.meakaandre.quicksilver.look.ShaderLook.failed("preparing the terrain's waving plants", t);
+        }
         // run-time fix (2026-11-26): an arena's grow ahead of need, before this frame's terrain draws
         try {
             TerrainStore.growAhead();
@@ -384,6 +405,8 @@ public final class TerrainRenderer {
         // section wholly beyond it (across the ground) is left out where far terrain's tile there is made, current and in
         // the arenas (FarLayer.covers); 0 while far terrain doesn't draw in front there (off, under a ceiling, failed)
         double farCover = FarLayer.coverFrom();
+        boolean glow = com.meakaandre.quicksilver.look.LightGlow.on();
+        if (glow) com.meakaandre.quicksilver.look.LightGlow.beginFrame();
         FOGGED.clear();
         AUDIT_MESHES.clear();
         AUDIT_LAYERS.clear();
@@ -400,6 +423,9 @@ public final class TerrainRenderer {
                 if (es == null) continue;
                 TerrainStore.Entry any = es[0] != null ? es[0] : es[1] != null ? es[1] : es[2];
                 if (any == null) continue;
+                // package 14: light glow's light blocks near the camera (found once per mesh, a few a frame)
+                if (glow) any.glow = com.meakaandre.quicksilver.look.LightGlow.section(any.glow, any.originX, any.originY, any.originZ,
+                    com.meakaandre.quicksilver.speed.Speed.camX, com.meakaandre.quicksilver.speed.Speed.camY, com.meakaandre.quicksilver.speed.Speed.camZ);
                 double nearXz = 0;
                 if (farCover > 0) {
                     nearXz = com.meakaandre.quicksilver.speed.SpeedTerrain.nearXz(any.originX, any.originZ);
@@ -718,7 +744,7 @@ public final class TerrainRenderer {
                 run = new TRun(part.arena, ip.type, region);
                 TRUNS.add(run);
             }
-            run.add(ip.count, part.baseVertex, ip.offset());
+            run.add(ip.count, part.baseVertex, ip.offset(), e);
             if (TranslucencyCheck.ENABLED) {
                 run.meshes.add(TL_MESHES.get(i));
                 run.entries.add(e);
@@ -958,14 +984,23 @@ public final class TerrainRenderer {
                 List<ArenaDraws> list = FRAME[li];
                 CompiledRenderPipeline pipeline;
                 boolean lit = !wireframe && TerrainLights.on();
+                // package 14: the shader look's waving plants (its block written and its pipelines compiled this frame)
+                boolean look = !wireframe && lookFrame;
                 if (wireframe) {
                     pipeline = TerrainPipelines.wireframe(plain);
+                } else if (look) {
+                    pipeline = TerrainPipelines.compiled(TerrainPipelines.lookPipeline(plain, li == 1, lit));
                 } else {
                     pipeline = TerrainPipelines.compiled(TerrainPipelines.pipeline(plain, li == 1, lit));
                 }
                 if (pipeline == null) return;
                 pass.setPipeline(pipeline);
                 if (lit) TerrainLights.bind(pass);
+                if (look) {
+                    pass.setUniform("QsLook", com.meakaandre.quicksilver.look.ShaderLook.ubo());
+                    pass.setUniform("Sampler1", com.meakaandre.quicksilver.look.ShaderLook.maskView(),
+                        RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.NEAREST));
+                }
                 pass.setIndexBuffer(indexBuffer, quads.type());
                 draws += plain ? drawPlain(pass, list) : drawIndirect(pass, list);
                 for (ArenaDraws ad : list) sectionLayers += ad.sectionLayers;
@@ -1106,6 +1141,98 @@ public final class TerrainRenderer {
             prepared = false;
             Terrain.fail("drawing translucent terrain", t, false);
         }
+    }
+
+    /**
+     * Package 14: this frame's solid and cutout terrain once more, in the shader look's shadow pass (its own target and
+     * pipelines, which the caller has bound everything else for): the same draws as the terrain pass. False if there was
+     * nothing to draw or the frame's draws aren't ready.
+     */
+    public static boolean drawSolidAgain(RenderPass pass, CompiledRenderPipeline[] plainPipes, CompiledRenderPipeline[] instancedPipes) {
+        if (!prepared || !Terrain.drawing()) return false;
+        boolean plain = path != Path.INDIRECT;
+        RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+        GpuBuffer indexBuffer = quads.getBuffer();
+        if (indexBuffer == null || !quads.hasStorage(maxIndexCount)) return false;
+        boolean any = false;
+        for (int li = 0; li < 2; li++) {
+            List<ArenaDraws> list = FRAME[li];
+            if (list.isEmpty()) continue;
+            CompiledRenderPipeline p = plain ? plainPipes[li] : instancedPipes[li];
+            if (p == null) continue;
+            pass.setPipeline(p);
+            pass.setIndexBuffer(indexBuffer, quads.type());
+            if (plain) drawPlain(pass, list);
+            else drawIndirect(pass, list);
+            // the sections the two-phase occlusion pass drew late cast too (the review of package 14); on the indirect
+            // path their commands are in the late buffer, drawn by the late pass only, so there they cast from the next
+            // frame on (when they are in the first phase's list)
+            if (plain && !FRAME2[li].isEmpty()) drawPlain(pass, FRAME2[li]);
+            any = true;
+        }
+        return any;
+    }
+
+    /**
+     * Package 14: this frame's translucent runs once more, in a pass of the shader look's own (its water overlay, after
+     * the world is drawn, so with or without Improved Transparency): every run with one pipeline, which picks the water
+     * out itself. False if there was nothing to draw or the frame's draws aren't ready.
+     */
+    /** Package 14: whether a section holds water (its palette, once per section mesh; unknown counts as water). */
+    private static boolean hasWater(TerrainStore.Entry e) {
+        if (e == null) return true;
+        if (e.water == 0) {
+            e.water = 2;
+            try {
+                var level = net.minecraft.client.Minecraft.getInstance().level;
+                if (level != null) {
+                    var chunk = level.getChunkSource().getChunk(e.originX >> 4, e.originZ >> 4, false);
+                    int idx = level.getSectionIndexFromSectionY(e.originY >> 4);
+                    if (chunk != null && idx >= 0 && idx < chunk.getSections().length) {
+                        var section = chunk.getSections()[idx];
+                        e.water = section != null && section.maybeHas(st -> st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) ? (byte) 2 : (byte) 1;
+                    }
+                }
+            } catch (RuntimeException ex) {
+                e.water = 2;
+            }
+        }
+        return e.water == 2;
+    }
+
+    public static boolean drawTranslucentAgain(RenderPass pass, CompiledRenderPipeline plainPipeline, CompiledRenderPipeline instancedPipeline) {
+        if (!prepared || !Terrain.drawing() || TRUNS.isEmpty()) return false;
+        boolean plain = path != Path.INDIRECT;
+        if (!plain && (instanceSlice == null || commandSlice == null)) return false;
+        CompiledRenderPipeline pipeline = plain ? plainPipeline : instancedPipeline;
+        if (pipeline == null) return false;
+        pass.setPipeline(pipeline);
+        if (!plain) pass.setVertexBuffer(1, instanceSlice);
+        int maxIndirect = Math.max(1, RenderSystem.getDevice().getDeviceInfo().limits().maxDrawIndirectDrawCount());
+        for (TRun run : TRUNS) {
+            pass.setVertexBuffer(0, run.arena.buffer.slice());
+            pass.setIndexBuffer(run.arena.buffer, run.type);
+            int n = run.n;
+            if (!plain) {
+                GpuBuffer buffer = commandSlice.buffer();
+                long base = commandSlice.offset() + (long) run.commandStart * RenderPass.INDIRECT_INDEXED_DRAW_SIZE;
+                for (int done = 0; done < n; ) {
+                    int m = Math.min(maxIndirect, n - done);
+                    pass.drawIndexedIndirect(buffer.slice(base + (long) done * RenderPass.INDIRECT_INDEXED_DRAW_SIZE,
+                        (long) m * RenderPass.INDIRECT_INDEXED_DRAW_SIZE), m);
+                    done += m;
+                }
+                continue;
+            }
+            pass.setUniform("QsRegion", run.ubo);
+            for (int i = 0; i < n; i++) {
+                // only the section layers with water (the plain path; the indirect one draws every layer): the old-GPU
+                // profile spent its Fast budget redrawing glass (package 14's speed runs: Fast 1.10 to 1.11)
+                if (!hasWater(run.es[i])) continue;
+                pass.drawIndexed(run.counts[i], 1, (int) (run.offsets[i] / run.type.bytes), run.bases[i], 0);
+            }
+        }
+        return true;
     }
 
     private static int drawPlain(RenderPass pass, List<ArenaDraws> list) {
@@ -1435,8 +1562,14 @@ public final class TerrainRenderer {
             List<ArenaDraws> list = FRAME2[li];
             if (list.isEmpty()) continue;
             boolean lit = TerrainLights.on();
-            pass.setPipeline(TerrainPipelines.compiled(TerrainPipelines.pipeline(plain, li == 1, lit)));
+            // package 14: the same waving plants as the first phase's draws
+            pass.setPipeline(TerrainPipelines.compiled(lookFrame ? TerrainPipelines.lookPipeline(plain, li == 1, lit) : TerrainPipelines.pipeline(plain, li == 1, lit)));
             if (lit) TerrainLights.bind(pass);
+            if (lookFrame) {
+                pass.setUniform("QsLook", com.meakaandre.quicksilver.look.ShaderLook.ubo());
+                pass.setUniform("Sampler1", com.meakaandre.quicksilver.look.ShaderLook.maskView(),
+                    RenderSystem.getSamplerCache().getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.NEAREST));
+            }
             pass.setIndexBuffer(indexBuffer, quads.type());
             if (plain) {
                 draws += drawPlain(pass, list);

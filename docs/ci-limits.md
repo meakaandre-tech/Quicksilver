@@ -3,6 +3,61 @@
 Set in package 0, when Quicksilver draws nothing of its own: every difference between two runs is noise. Frozen when
 package 0 merges; from then on a limit is never raised and a baseline only goes down after a real improvement.
 
+## Package 14: shader look (2026-11-30, branch `package-14`)
+
+**Shader shots** (`ci/shader-limits.json`, `ci/references/core/<shot>.png` and `.vulkan.png`), limit by the rule (twice
+the largest sample, at least 0.001, rounded up to 0.0005), samples the largest over the old-GPU, full and Vulkan runs.
+Off and Fast shots: references from full run 46355458816 (its sample 0), samples from five full runs. Fancy shots (their
+shadows changed after that: faces along the light take their own light): references from full run 46376273280 (sample
+0), samples from two runs. The shots are taken with the look's time held still (`ci.shader-still`); the noise left is
+vanilla's (animated water and leaf textures, particles).
+
+| shot | sample runs | samples | limit |
+|---|---|---|---|
+| `spawn.ocean_noon_off` | five full runs as below, and quick run 46402908099 | 0.1434, 0.0985, 0.3703, 0.0761, 0.0689, 0.7802 | 1.5605 |
+| `spawn.ocean_noon_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.1982, 0.1508, 0.4127, 0.1101, 0.1577 | 0.8255 |
+| `spawn.ocean_noon_fancy` | 46376304923, 46376319172 | 0.4455, 0.5079 | 1.016 |
+| `spawn.ocean_sunset_off` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.2293, 0.2039, 0.3035, 0.248, 0.2339 | 0.607 |
+| `spawn.ocean_sunset_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.2426, 0.2168, 0.3165, 0.2551, 0.2233 | 0.633 |
+| `spawn.ocean_sunset_fancy` | 46376304923, 46376319172 | 0.3117, 0.3111 | 0.6235 |
+| `spawn.pixel_shader` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.6315, 0.5234, 1.1738, 0.5703, 0.5674 | 2.348 |
+| `spawn.far_shader` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.2285, 0.2536, 0.2409, 0.2711, 0.2469 | 0.5425 |
+| `spawn.water_wall_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 1.1044, 1.1456, 1.1526, 1.1811, 1.0855 | 2.3625 |
+| `spawn.water_wall_fancy` | 46376304923, 46376319172 | 0.548, 0.4758 | 1.096 |
+| `lights.glow_none` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0003, 0.0009, 0.0, 0.0, 0.0012 | 0.0025 |
+| `lights.glow` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0011, 0.002, 0.0018, 0.0, 0.0039 | 0.008 |
+| `lights.glow_lit` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0031, 0.0031, 0.0031, 0.0031, 0.003 | 0.0065 |
+| `lights.river_forest_off` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.6339, 0.5013, 0.3645, 0.4464, 0.6071 | 1.268 |
+| `lights.river_forest_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.7863, 0.9313, 0.6847, 0.701, 0.7068 | 1.863 |
+| `lights.swamp_off` | five full runs as below, and full run 46415475809 | 0.0135, 0.0133, 0.0133, 0.0133, 0.0133, 0.0301 | 0.0605 |
+| `lights.swamp_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0093, 0.0099, 0.0091, 0.0292, 0.0091 | 0.0585 |
+| `lights.plains_crops_off` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.4349, 0.6789, 0.6339, 0.9005, 0.6548 | 1.801 |
+| `lights.plains_crops_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.667, 0.762, 0.698, 0.6279, 0.7533 | 1.524 |
+| `lights.forest_shadows_off` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0252, 0.0396, 0.0349, 0.0404, 0.0302 | 0.081 |
+| `lights.forest_shadows_fast` | 46355483410, 46355494970, 46376273280, 46376304923, 46376319172 | 0.0347, 0.0458, 0.0438, 0.0506, 0.0356 | 0.1015 |
+| `lights.forest_shadows_fancy` | 46376304923, 46376319172 | 0.0786, 0.0607 | 0.1575 |
+
+Earlier batches (full runs 46291594550 to 46338417184) were dropped: each changed the shots (the review's fixes, the
+shadow bias, falling leaves held back in the biome shots, Fast's cheaper water), so their samples were of other pictures.
+
+**Checks that are not limits:** each "vs" shot differs from its pair by at least 0.3% (`SHADER_MIN_PCT`); the pixel lock
+at least 0.8 (`LOCK_MIN_SHARE`; water 1.0, shadows 1.0 in every run since the check's shadow mode); leaf gaps at most
++0.25% red (`GAP_MAX_EXTRA_PCT`: a one-pixel gap along the wall's block edges is about 0.4% of the shot; the
+leaves' own holes shift by up to 0.06% as they sway, measured once the shot stopped setting thunder).
+
+**Pixel art:** `nether.pixel` 0.0645 to 0.164 by the rule (samples 0.082, 0.0078, 0.0029 in full runs 46376273280,
+46376304923, 46376319172: the two-phase run, the nether's particles; the look is off there).
+
+**Far limits that rose** (by the rule, vanilla's noise, runs 46355458816, 46355483410, 46355494970): `far_nether.far_off` 0.001 to 0.099 (samples
+0.0024, 0.0493, 0.0028: ash particles in the nether's air), `far_flight.start` 0.001 to 0.0095 (0, 0.0046, 0: a turtle).
+`far_nether`'s references were taken again (full run 46305959813) as its steps now run with ticks frozen (lava flowing
+into the cleared space gave 1.36% between runs). `lights.far_off` 0.001 to 0.0025 (0.0012 in three runs: a speck of cloud).
+Its larger readings in runs 46355458816 and 46355494970 (0.0073, 0.026) were rain drips on leaves after the leaf-gap
+shot's thunder; the shot no longer sets thunder, and the limit stays.
+
+**Speed gates** (`ci/speed-gates.json`): `option.shader` 1 (Fast) at most 1.10 on the old-GPU profile; 2 (Fancy) at most
+1.60 on both profiles (the water_glass scene).
+
 ## 12c follow-ups (2026-11-29, branch `fix-12c`)
 
 **Fixed worlds.** Every far world (Terralith, vanilla, amplified, large biomes, Nullscape) and the core world are made

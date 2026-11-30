@@ -58,6 +58,65 @@ int qsDynamicLight(vec3 p) {
 }
 #endif
 
+#ifdef QUICKSILVER_LOOK
+// package 14: the shader look's waving plants (only in the look's pipelines, drawn while it is on). The look's block
+// (see qs_look_water.vsh) and its mask: one texel per 16-pixel atlas tile, the tile's sprite's class (1 a plant on the
+// ground, 2 leaves, 3 hanging, 4 the top half of a tall plant, 6 a stalk; 0 still). While the look is on every quad's
+// UVs sit a step inside its own sprite (CompactVertex.nudgeUvs), so a corner's tile is its sprite's.
+layout(std140) uniform QsLook {
+    mat4 qsViewProj;
+    ivec4 qsCamBlock;
+    vec4 qsCamFrac;
+    vec4 qsSun;
+    vec4 qsSky;
+    vec4 qsFogColor;
+    vec4 qsFog;
+    vec4 qsLevels;
+    vec4 qsMoon;
+    vec4 qsScreen;
+    // the inverse of qsViewProj (clip space to camera-relative eye positions)
+    mat4 qsInvViewProj;
+};
+uniform sampler2D Sampler1;
+
+// the sway of a corner, horizontal, in whole texture pixels (1/16 block): pixel steps in time and in place. Plants on the
+// ground move at the top only (their bottom stays on the ground), a tall plant's top half more, along one wave per block;
+// leaves, stalks and vines along a wave of the corner's own position, so corners leaf blocks share move together (no gap
+// opens between them)
+vec3 qsSway(ivec3 pix, vec2 texel) {
+    if (qsLevels.z < 0.5) return vec3(0.0);
+    vec2 f = texel * qsFog.zw;
+    ivec2 t = clamp(ivec2(floor(f)), ivec2(0), ivec2(qsFog.zw) - 1);
+    int cls = int(texelFetch(Sampler1, t, 0).r * 255.0 + 0.5);
+    if (cls == 0 || cls == 5) return vec3(0.0);
+    // 0 at the sprite's top edge, 1 at its bottom (a 16-pixel sprite fills its tile)
+    float lv = fract(f.y);
+    float step = floor(qsCamFrac.w / 4.0);
+    float wind = 1.0 + qsSky.w * 0.7 + qsFogColor.w * 0.8;
+    float amp;
+    ivec3 at;
+    if (cls == 1 || cls == 4) {
+        amp = cls == 1 ? (lv < 0.5 ? 1.0 : 0.0) : (lv < 0.5 ? 2.0 : 1.0);
+        // the plant's block: a top corner sits on the block above's floor
+        at = ivec3((pix.x >> 4) << 4, 0, (pix.z >> 4) << 4);
+    } else {
+        amp = 1.0;
+        at = pix;
+    }
+    // the wave's phases from the corner's exact texture-pixel position, as whole numbers wrapped at 65536 pixels (4096
+    // blocks): the same everywhere a corner is shared and continuous across every wrap (the review of package 14: a float
+    // position wrapped at 4096 blocks gave the two sides of x = 0 different phases)
+    uvec3 a = uvec3(at);
+    float p1 = float((a.x * 241u + a.y * 72u + a.z * 150u) & 65535u) * (6.2831853 / 65536.0);
+    float p2 = float((a.x * 410u + a.y * 122u + a.z * 255u) & 65535u) * (6.2831853 / 65536.0);
+    float p3 = float((a.x * 313u + a.y * 94u + a.z * 195u) & 65535u) * (6.2831853 / 65536.0);
+    float wx = sin(step * 0.45 + p1) * 0.7 + sin(step * 0.17 + p2) * 0.3;
+    float wz = sin(step * 0.31 + p3 + 1.7) * 0.5;
+    vec2 px = floor(vec2(wx, wz) * amp * wind + 0.5);
+    return vec3(px.x, 0.0, px.y) * (1.0 / 16.0);
+}
+#endif
+
 layout(location = 0) out float qsEyeDistance;
 layout(location = 1) out float qsColumnDistance;
 layout(location = 2) out vec4 qsLitTint;
@@ -90,6 +149,11 @@ void main() {
 
     // order: the whole-block offset is added to the in-section position first, the camera's fraction last
     vec3 eye = (local + vec3(corner - CameraBlockPos)) + CameraOffset;
+#ifdef QUICKSILVER_LOOK
+    // the sway is a pixel or two: past 48 blocks it rounds away, so the mask isn't read there (package 14's first speed
+    // run: the fetch for every terrain vertex cost 4% on the old-GPU profile)
+    if (dot(eye, eye) < 48.0 * 48.0) eye += qsSway(corner * 16 + ivec3(floor(local * 16.0 + 0.5)), texel);
+#endif
     // order: the two matrices are multiplied together before the point, as the game does
     gl_Position = ProjMat * ModelViewMat * vec4(eye, 1.0);
 

@@ -6,8 +6,8 @@
 - **URL slug:** `quicksilver`
 - **Summary** (the short line under the name, at most 256 characters):
 
-  > An all-in-one optimisation mod: a new renderer, speed presets, dynamic lights, a pixel art look, far terrain, and
-  > server and memory optimisations. Tuned on old integrated graphics.
+  > An all-in-one optimisation mod: a new renderer, speed presets, dynamic lights, a blocky shader look, pixel art, far
+  > terrain, and server and memory optimisations. Tuned on old integrated graphics.
 
 - **Categories:** Optimization, Utility (Modrinth's tags `optimization`, `utility`).
 - **Environment:** Client: **optional**. Server: **optional**. (Modrinth's "Client and server, optional on both".) The
@@ -31,7 +31,8 @@
 ## Description (paste into the project's body)
 
 **Quicksilver makes Minecraft 26.3 run faster.** It replaces the game's renderer, adds speed options and presets, and
-brings dynamic lights, a pixel art look and far terrain, plus server and memory optimisations, in one mod. It is tuned
+brings dynamic lights, a built-in shader look, a pixel art look and far terrain, plus server and memory optimisations,
+in one mod. It is tuned
 first on a school laptop with Intel UHD graphics, and runs on new machines too.
 
 ### What it does
@@ -45,6 +46,11 @@ first on a school laptop with Intel UHD graphics, and runs on new machines too.
   distance. Every option can be set on its own.
 - **Dynamic lights** (off by default). Torches, lanterns and lava buckets in your hand or on the ground, burning mobs
   and flaming arrows light up their surroundings as they move. Mods can add their own light sources with a data file.
+- **Shader look** (off by default). Quicksilver doesn't run Iris shader packs, so it has its own look, kept blocky:
+  every effect snaps to the texture pixels. Fast: rippling pixel water that reflects the sky and glints in the sun,
+  plants swaying in pixel steps, warmer sunsets. Fancy, for stronger GPUs: blocky sun and moon shadows, water
+  reflections and god rays. Every effect has its own switch.
+- **Light glow** (off by default). A soft glow around torches, lava and glowstone.
 - **Pixel art look** (off by default). The world in chunky pixels with vanilla's colours, dithering and outlines. The
   HUD stays sharp, and it usually runs faster.
 - **Far terrain** (off by default; on in the Quality preset). See hills, forests, snowy peaks, lakes and villages out to 256

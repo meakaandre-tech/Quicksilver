@@ -21,6 +21,8 @@ public abstract class LevelRendererLookMixin {
 
     @Inject(method = "render", at = @At("RETURN"))
     private void quicksilver$pixelArtAfter(CallbackInfo ci) {
+        // package 14: the shader look first (on the small target while pixel art is on), pixel art over it
+        com.meakaandre.quicksilver.look.ShaderLook.afterLevel();
         PixelArt.afterLevel();
     }
 

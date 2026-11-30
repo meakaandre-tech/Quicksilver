@@ -208,6 +208,10 @@ public final class TerrainStore {
         boolean sortedChecked;
         /** 12c follow-up: whether far terrain stands for this section (FarKeep): 0 not known yet, 1 yes, 2 no (kept drawn). */
         byte farKeep;
+        /** Package 14: whether the section holds water (0 not known yet, 1 no, 2 yes), for the shader look's water pass. */
+        byte water;
+        /** Package 14: this section's light blocks for light glow (LightGlow), null until known. */
+        int[] glow;
         /**
          * Package 2b: the box of this layer's vertices (solid and cutout), in blocks from the section origin as the
          * shader decodes them; empty (min above max) until known.

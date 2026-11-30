@@ -1,5 +1,5 @@
 {
-  "note": "Package A: gates on the speed runs (ci/speed-compare.py). Each default-on approximation keeps removing work and doesn't make frames slower, in the scenes where it was measured to help. Options (off by default) are reported, not gated. approx.fog-sections measured in full run 45310672623 (on/off, median of the rounds' own ratios): spawn triangles 0.927 / 0.920, frame ms 0.920 / 0.928, 31.5 sections in fog a frame; fly-through 19-26 sections a frame. Package B: the fog-sections auto-off check (ci.fog-unconfirmed), translucent terrain by region (approx.translucent-regions), and fog-sections in the nether's environmental fog. Package 13: option.dynamic-lights=1 (Fast) in the lights scene, speed-old, frame time on/off at most 1.05 (Fancy reported). Package 11: option.look=1 (pixel art) in spawn, speed-old, frame time on/off at most 1.00 (it draws the world at a ninth of the pixels; speed-full reported). Package 12: option.far-terrain=96 in spawn, speed-old: frame time on/off at most 1.35 (measured 1.283, rounds 1.281-1.310, in run 45873928148; most of it the land the moved fog now shows, terrain triangles +8.5%, and far terrain's own pixels on the software renderer); fly-through, both speed runs: the sampling thread's CPU at most 850 ms a second (one thread; measured 678 and 681). Package 12c: the far terrain gate tightened from 1.35 to 1.22 (96 and the Quality preset's 128).",
+  "note": "Package A: gates on the speed runs (ci/speed-compare.py). Each default-on approximation keeps removing work and doesn't make frames slower, in the scenes where it was measured to help. Options (off by default) are reported, not gated. approx.fog-sections measured in full run 45310672623 (on/off, median of the rounds' own ratios): spawn triangles 0.927 / 0.920, frame ms 0.920 / 0.928, 31.5 sections in fog a frame; fly-through 19-26 sections a frame. Package B: the fog-sections auto-off check (ci.fog-unconfirmed), translucent terrain by region (approx.translucent-regions), and fog-sections in the nether's environmental fog. Package 13: option.dynamic-lights=1 (Fast) in the lights scene, speed-old, frame time on/off at most 1.05 (Fancy reported). Package 11: option.look=1 (pixel art) in spawn, speed-old, frame time on/off at most 1.00 (it draws the world at a ninth of the pixels; speed-full reported). Package 12: option.far-terrain=96 in spawn, speed-old: frame time on/off at most 1.35 (measured 1.283, rounds 1.281-1.310, in run 45873928148; most of it the land the moved fog now shows, terrain triangles +8.5%, and far terrain's own pixels on the software renderer); fly-through, both speed runs: the sampling thread's CPU at most 850 ms a second (one thread; measured 678 and 681). Package 12c: the far terrain gate tightened from 1.35 to 1.22 (96 and the Quality preset's 128). Package 14: the shader look at Fast (option.shader=1) in the water scene, speed-old: frame time on/off at most 1.10 (the brief's target); Fancy (option.shader=2) at most 1.60 on both profiles (it is for stronger GPUs; reported in docs/progress.md); each effect and light glow reported.",
   "gates": [
     {
       "setting": "approx.fog-sections",
@@ -158,6 +158,29 @@
       "value": "on",
       "max": 850,
       "reason": "package 12: far terrain's sampling is one background thread resting as long as each tile took: at most 850 ms of CPU a second while moving fast (measured 678 old-GPU and 681 full, run 45873928148)"
+    },
+    {
+      "setting": "option.shader",
+      "scene": "water_glass",
+      "runs": [
+        "speed-old"
+      ],
+      "metric": "frameMsAvg",
+      "max": 1.1,
+      "reason": "the shader look at Fast must cost at most x1.10 frame time on the old-GPU profile (the brief's target)",
+      "onValue": 1
+    },
+    {
+      "setting": "option.shader",
+      "scene": "water_glass",
+      "runs": [
+        "speed-old",
+        "speed-full"
+      ],
+      "metric": "frameMsAvg",
+      "max": 1.6,
+      "reason": "the shader look at Fancy (shadows, reflections, god rays: for stronger GPUs) is gated loosely against a runaway cost; its measured cost is reported",
+      "onValue": 2
     }
   ]
 }

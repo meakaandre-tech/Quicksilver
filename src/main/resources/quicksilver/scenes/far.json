@@ -112,6 +112,7 @@
         "execute in minecraft:the_nether run tp @a 0.5 52 0.5 -90 12"
       ],
       "ciFarSteps": [
+        "tick freeze",
         "execute in minecraft:the_nether run tp @a 0.5 52 0.5 -90 12",
         "#wait 8",
         "execute in minecraft:the_nether run fill -32 38 -32 47 42 47 minecraft:air",
@@ -127,7 +128,8 @@
         "#far 96",
         "#shot far",
         "#probe 300 0",
-        "#far off"
+        "#far off",
+        "tick unfreeze"
       ]
     },
     {
