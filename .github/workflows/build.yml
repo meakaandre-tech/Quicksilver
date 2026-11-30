@@ -941,7 +941,9 @@ jobs:
 
   release:
     needs: [mode, build, compare, server-compare]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.mode.outputs.mode == 'full'
+    # package 14: in a full run client-short is skipped, and a skipped job anywhere upstream skips this job unless its
+    # condition says otherwise; the results it needs are checked here instead
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.mode.outputs.mode == 'full' && needs.build.result == 'success' && needs.compare.result == 'success' && needs.server-compare.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

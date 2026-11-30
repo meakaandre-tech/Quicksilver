@@ -190,6 +190,9 @@ indirect path late sections cast from the next frame (decision 3).
 13. **Four core shards** (lights and renderer_off in the fourth, flythrough and flat_plants in the third) **and a full run's
     client jobs in one list, longest first** (run time: 62 to 64 min with three shards and the look's shots). Switch:
     `ciShard` in core.json, the matrices in `.github/workflows/build.yml`.
+14. **The release job checks its needs' results itself** (fix after the merge: main's run 46500864180 was green but
+    `latest` was skipped, as a full run skips client-short and a skipped job upstream skipped the release). Pushed to
+    main directly, as the release job only runs there. Switch: `release` in `.github/workflows/build.yml`.
 
 ## 12c follow-ups (2026-11-29, branch `fix-12c`)
 
