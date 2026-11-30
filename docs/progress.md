@@ -193,6 +193,10 @@ indirect path late sections cast from the next frame (decision 3).
 14. **The release job checks its needs' results itself** (fix after the merge: main's run 46500864180 was green but
     `latest` was skipped, as a full run skips client-short and a skipped job upstream skipped the release). Pushed to
     main directly, as the release job only runs there. Switch: `release` in `.github/workflows/build.yml`.
+15. **Glow shots with particles at 1%** (main's run 46512483905: a torch's flame and smoke in glow_none, 0.0031% on
+    old-GPU against 0.0025%; vanilla's own particles, as in river_forest). Pushed to main directly with the release fix.
+    The same run had lights.all_fast at 0.0035% on full (limit 0.001%): scattered single pixels on the armor stand, not
+    seen in the branch's six full runs; left gated, not re-collected. Switch: `ciShaderShots` in core.json.
 
 ## 12c follow-ups (2026-11-29, branch `fix-12c`)
 
