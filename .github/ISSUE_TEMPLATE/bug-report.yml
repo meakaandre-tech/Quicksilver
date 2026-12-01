@@ -1,0 +1,43 @@
+name: Bug report
+description: Something broke, looks wrong or crashed with Quicksilver.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! First check it happens with Quicksilver and not without it (Sodium and Iris can't run alongside it:
+        Quicksilver turns itself off next to them).
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, what you expected, what happened instead.
+      placeholder: |
+        1. Open a world...
+        2. Turn on Shader: Fancy...
+        3. Look at water...
+    validations:
+      required: true
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash report or log
+      description: Drag the file in (`crash-reports/` or `logs/latest.log` in your game folder), or paste it.
+      render: text
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: Every mod with its version, and your Quicksilver settings preset (Video Settings > Quicksilver).
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Drag screenshots in, if the problem is something you can see.
+  - type: input
+    id: pc
+    attributes:
+      label: PC
+      description: CPU, GPU, operating system (or paste a /qs bench summary's machine lines).

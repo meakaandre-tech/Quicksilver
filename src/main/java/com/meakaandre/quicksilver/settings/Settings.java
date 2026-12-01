@@ -212,6 +212,46 @@ public final class Settings {
         return false;
     }
 
+    /**
+     * Beta: one line for the bench summary: the preset, then the Shader, Look, Far terrain and Lighting settings (the
+     * shader's effects only when one is switched off; pixel art's own choices only with pixel art on).
+     */
+    public static String summaryLine() {
+        StringBuilder b = new StringBuilder();
+        b.append("preset ").append(current().id);
+        b.append("; shader ").append(Speed.show(Speed.SHADER));
+        if (Speed.SHADER.value() > 0) {
+            List<String> off = new ArrayList<>();
+            for (Speed.Setting s : List.of(Speed.SHADER_WATER, Speed.SHADER_PLANTS, Speed.SHADER_SKY, Speed.SHADER_SHADOWS, Speed.SHADER_REFLECTIONS, Speed.SHADER_RAYS)) {
+                if (!s.on()) off.add(s.key.substring("option.shader-".length()));
+            }
+            if (!off.isEmpty()) b.append(" (off: ").append(String.join(", ", off)).append(")");
+        }
+        b.append("; look ").append(Speed.show(Speed.LOOK));
+        if (Speed.LOOK.value() > 0) {
+            b.append(" (size ").append(Speed.show(Speed.PIXEL_SIZE)).append(", dithering ").append(Speed.show(Speed.PIXEL_DITHER))
+                .append(", outlines ").append(Speed.show(Speed.PIXEL_OUTLINES)).append(")");
+        }
+        b.append("; far terrain ").append(Speed.show(Speed.FAR_TERRAIN));
+        b.append("; dynamic lights ").append(Speed.show(Speed.DYNAMIC_LIGHTS));
+        b.append("; light glow ").append(Speed.show(Speed.LIGHT_GLOW));
+        return b.toString();
+    }
+
+    /** Beta: a line of the file that isn't a switch (the beta note's), or {@code fallback}. */
+    public static synchronized String extra(String key, String fallback) {
+        String v = read().getProperty(key);
+        return v == null ? fallback : v.trim();
+    }
+
+    /** Beta: writes one such line (the rest of the file kept, as {@link #save} does). In a measure run nothing is written. */
+    public static synchronized void setExtra(String key, String value) {
+        if (Boolean.getBoolean("quicksilver.ci.measureOnly")) return;
+        Properties p = read();
+        p.setProperty(key, value);
+        write(p);
+    }
+
     // ---- the file
 
     static Path file() {
@@ -238,11 +278,15 @@ public final class Settings {
      */
     public static synchronized boolean save() {
         if (Boolean.getBoolean("quicksilver.ci.measureOnly")) return false;
-        Path f = file();
         Properties p = read();
         for (Speed.Setting s : Speed.all().values()) p.setProperty(s.key, Speed.fileValue(s));
         p.setProperty("preset", current().id);
         for (Map.Entry<String, String> e : CHOSEN.entrySet()) p.setProperty(e.getKey(), e.getValue());
+        return write(p);
+    }
+
+    private static boolean write(Properties p) {
+        Path f = file();
         try {
             Files.createDirectories(f.getParent());
             Path tmp = f.resolveSibling(f.getFileName() + ".tmp");

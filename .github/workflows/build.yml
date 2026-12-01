@@ -51,7 +51,7 @@ jobs:
           # (SIFTEC is cancelled).
           if [ $mode = full ]; then
             # package 4b: two more core runs with only the bench-only jar, on plain Fabric and next to Sodium
-            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3,4],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-old","shard":3},{"suite":"core","run":"speed-old","shard":4},{"suite":"core","run":"speed-old","shard":5},{"suite":"core","run":"speed-old","shard":6},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"core","run":"speed-full","shard":3},{"suite":"core","run":"speed-full","shard":4},{"suite":"core","run":"speed-full","shard":5},{"suite":"core","run":"speed-full","shard":6},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
+            matrix='{"suite":["core"],"run":["quicksilver-full","quicksilver-old","quicksilver-vk","quicksilver-2p-old","measure-full","measure-old","measure-vk","vanilla-a","vanilla-b","vanilla-old","vanilla-vk"],"shard":[1,2,3,4],"include":[{"suite":"core","run":"bench-plain","shard":0},{"suite":"core","run":"bench-sodium","shard":0},{"suite":"core","run":"sp-quicksilver","shard":0},{"suite":"core","run":"bench-suite","shard":0},{"suite":"core","run":"speed-old","shard":1},{"suite":"core","run":"speed-old","shard":2},{"suite":"core","run":"speed-old","shard":3},{"suite":"core","run":"speed-old","shard":4},{"suite":"core","run":"speed-old","shard":5},{"suite":"core","run":"speed-old","shard":6},{"suite":"core","run":"speed-full","shard":1},{"suite":"core","run":"speed-full","shard":2},{"suite":"core","run":"speed-full","shard":3},{"suite":"core","run":"speed-full","shard":4},{"suite":"core","run":"speed-full","shard":5},{"suite":"core","run":"speed-full","shard":6},{"suite":"create","run":"quicksilver-smoke","shard":0},{"suite":"core","run":"preset-low-old","shard":0},{"suite":"core","run":"preset-balanced-old","shard":0},{"suite":"core","run":"preset-quality-old","shard":0},{"suite":"far","run":"far-terralith","shard":1},{"suite":"far","run":"far-terralith","shard":2},{"suite":"far","run":"far-flat","shard":0},{"suite":"far","run":"far-default","shard":0},{"suite":"far","run":"far-vanilla","shard":0},{"suite":"far","run":"far-amplified","shard":0},{"suite":"far","run":"far-largebiomes","shard":0},{"suite":"far","run":"far-nullscape","shard":0},{"suite":"far","run":"far-flight","shard":0},{"suite":"core","run":"conflict-sodium","shard":0},{"suite":"core","run":"conflict-iris","shard":0}]}'
             server_suites='["core","terralith"]'
           else
             matrix='{"suite":["core"],"run":["quicksilver-old","quicksilver-2p-old","vanilla-a","vanilla-b"],"shard":[1,2,3,4]}'
@@ -83,6 +83,10 @@ jobs:
             case "$MESSAGE" in *"[presets]"*)
               matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).extend([{"suite":"core","run":"preset-%s-old" % p,"shard":0} for p in ("low","balanced","quality")]); print(json.dumps(m,separators=(",",":")))');;
             esac
+            # beta (2026-12-01): [beta] adds the no-scene bench's run (ci/bench-suite-run.sh, ci/bench-suite-check.py)
+            case "$MESSAGE" in *"[beta]"*)
+              matrix=$(echo "$matrix" | python3 -c 'import json,sys; m=json.load(sys.stdin); m.setdefault("include",[]).append({"suite":"core","run":"bench-suite","shard":0}); print(json.dumps(m,separators=(",",":")))');;
+            esac
             # phase 2's server suite in quick mode: core only (Andre, 2026-10-29); Terralith in full mode, or with
             # [terralith] in the commit message (P2-1)
             suites='"core"'
@@ -100,7 +104,7 @@ jobs:
             esac
           fi
           # package A: the matrix's speed and smoke runs, so their checks fail on a run that produced nothing
-          echo "extra_runs=$(echo "$matrix" | python3 -c 'import json,sys; print(" ".join(i["run"] for i in json.load(sys.stdin).get("include",[]) if i["run"].startswith(("speed-","quicksilver-smoke","preset-","far-","conflict-"))))')" >> "$GITHUB_OUTPUT"
+          echo "extra_runs=$(echo "$matrix" | python3 -c 'import json,sys; print(" ".join(i["run"] for i in json.load(sys.stdin).get("include",[]) if i["run"].startswith(("speed-","quicksilver-smoke","preset-","far-","conflict-","bench-suite"))))')" >> "$GITHUB_OUTPUT"
           echo "server_suites=$server_suites" >> "$GITHUB_OUTPUT"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           # run-time fix (2026-11-26): the long client runs (Quicksilver's, the measure runs, the speed runs) in `client`,
@@ -116,7 +120,7 @@ jobs:
           rest=[i for i in inc if i not in long]
           # 12c follow-up: longest first in each list (their minutes in full run 46257021859), so GitHub (which starts a
           # matrix in its order) ends the run with short jobs, not a 20-minute one started late
-          est={"bench-plain0":9,"bench-sodium0":9,"far-vanilla0":8,"far-nullscape0":8,"far-flat0":6,"far-largebiomes0":5,"quicksilver-smoke0":4,"sp-quicksilver0":3,"conflict-sodium0":2,"conflict-iris0":2,"speed-old3":18,"speed-full3":18,"speed-old2":18,"speed-full2":18,"speed-old5":18,"speed-full5":18,"speed-old6":13,"speed-full6":13,"speed-old4":16,"speed-full4":16,"far-flight0":20,"far-terralith2":16,"far-terralith1":16,"far-default0":14,"preset-low-old0":12,"preset-balanced-old0":13,"preset-quality-old0":12,"far-amplified0":11,}
+          est={"bench-plain0":9,"bench-sodium0":9,"far-vanilla0":8,"far-nullscape0":8,"far-flat0":6,"far-largebiomes0":5,"quicksilver-smoke0":4,"sp-quicksilver0":3,"bench-suite0":16,"conflict-sodium0":2,"conflict-iris0":2,"speed-old3":18,"speed-full3":18,"speed-old2":18,"speed-full2":18,"speed-old5":18,"speed-full5":18,"speed-old6":13,"speed-full6":13,"speed-old4":16,"speed-full4":16,"far-flight0":20,"far-terralith2":16,"far-terralith1":16,"far-default0":14,"preset-low-old0":12,"preset-balanced-old0":13,"preset-quality-old0":12,"far-amplified0":11,}
           def mins(i):
               r=i["run"]+str(i["shard"])
               if r in est: return est[r]
@@ -184,6 +188,12 @@ jobs:
           # package 4b: the bench-only jar (quicksilver-bench: /quicksilver bench, counters, scenes; no Quicksilver module)
           cp "build/libs/quicksilver-bench-$v.jar" dist/quicksilver-bench.jar
           unzip -l dist/quicksilver-bench.jar | tail -1
+      - name: Publish dry run (version, jar names, the Modrinth version type; nothing uploaded)
+        shell: bash
+        run: |
+          # beta (2026-12-01): ci/publish-dry.sh checks what .github/workflows/publish.yml would upload for this commit's
+          # tag (v<mod_version>) and the version type of -beta, -alpha and plain tags
+          bash ci/publish-dry.sh | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Dump game signatures and bytecode
         if: always()
         shell: bash
@@ -623,7 +633,11 @@ jobs:
           CI_MODE="${{ needs.mode.outputs.mode }}" CI_EXTRA_RUNS="${{ needs.mode.outputs.extra_runs }}" python3 -I ci/conflict-check.py /tmp/res /tmp/ci/compare > /dev/null
           co=$?
           cat /tmp/ci/compare/conflict.md >> "$GITHUB_STEP_SUMMARY"
-          echo "status=$(( st || p2 || sp || cs || up || pr || fa || co ))" >> "$GITHUB_OUTPUT"
+          # beta (2026-12-01): the no-scene bench a player runs (summary, chat line, temporary world, other worlds)
+          CI_MODE="${{ needs.mode.outputs.mode }}" CI_EXTRA_RUNS="${{ needs.mode.outputs.extra_runs }}" python3 -I ci/bench-suite-check.py /tmp/res /tmp/ci/compare > /dev/null
+          bs=$?
+          cat /tmp/ci/compare/bench-suite.md >> "$GITHUB_STEP_SUMMARY"
+          echo "status=$(( st || p2 || sp || cs || up || pr || fa || co || bs ))" >> "$GITHUB_OUTPUT"
       - name: Publish logs, bench results and screenshots to the branch's ci-logs-<branch> branch
         if: always()
         shell: bash

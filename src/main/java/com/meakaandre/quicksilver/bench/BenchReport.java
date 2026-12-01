@@ -101,7 +101,8 @@ final class BenchReport {
     private BenchReport() {
     }
 
-    static void write(String sceneId, int seconds, Scenes.Scene scene, Memory mem) throws Exception {
+    /** Writes the report; returns it (beta: the no-scene bench's summary reads its numbers). */
+    static JsonObject write(String sceneId, int seconds, Scenes.Scene scene, Memory mem) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         long[] frames = FrameRecorder.FRAME_NANOS.toLongArray();
         int n = frames.length;
@@ -211,6 +212,7 @@ final class BenchReport {
         Path file = dir.resolve(stamp + "-" + sceneId + ".json");
         Files.writeString(file, new GsonBuilder().setPrettyPrinting().serializeNulls().create().toJson(out), StandardCharsets.UTF_8);
         QuicksilverClient.LOG.info("QUICKSILVER BENCH END scene={} json={}", sceneId, file);
+        return out;
     }
 
     private static String logBlock(JsonObject o, Capabilities caps, JsonObject mods) {

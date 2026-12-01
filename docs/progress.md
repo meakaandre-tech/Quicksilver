@@ -77,22 +77,131 @@ flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 
 **Package 14** (a built-in, pixel-locked shader look, Off/Fast/Fancy, and light glow): see "Package 14" below,
 "Decisions for Andre" there. Squash-merged into main 2026-12-01 (branch full run 46489195648 green, 62 min).
 
-**Main fix after package 14** (2026-12-01, branch `fix-main-fancy`): main's Fancy speed gate and lights.all_fast flake;
-see "Main fix after package 14" below, "Decisions for Andre" there.
+**Main fix after package 14** (2026-12-01): main's Fancy speed gate and lights.all_fast flake; squash-merged into main
+as `6ed277f` (branch full run 46625467135 green); see "Main fix after package 14" below, "Decisions for Andre" there.
 
 **Main fix after package 14** (2026-12-01): main's Fancy speed gate (squash `6ed277f`, branch full run 46625467135
-green) and lights.all_fast's flake (main's run 46637156105 failed it again; fixed on branch `fix-main-stand`: the armor
-stand's angle); see "Main fix after package 14" below, "Decisions for Andre" there.
+green) and lights.all_fast's flake (main's run 46637156105 failed it again; squash `ecb14d3` of branch
+`fix-main-stand`, branch full run 46684039401 green: the armor stand's angle); see "Main fix after package 14" below,
+"Decisions for Andre" there.
 
-**Still to do, in order:** R2 (laptop bench,
-`docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
-`preset=low-end` turns on more; add pixel art against Normal), R (release: laptop bench, then Modrinth).
+**Beta** (2026-12-01, branch `beta`; branch full run 46698307853 green): version 1.0.0-beta.1, `/qs bench` for players (five scenes in a temporary world,
+one summary file, a copy button), issue forms, beta docs, a one-time beta note, the Modrinth version type from the tag;
+see "Beta: public beta setup" below, "Decisions for Andre" there. **To publish:** below, "How to publish the beta".
+
+**Still to do, in order:** publish the beta (Andre: the Modrinth project, the token, the tag); read the bench results
+into `docs/beta-results.md` as they come; R (1.0.0: from the beta's results instead of R2, which needed the laptop).
 
 **Cut:** 2c (GPU-driven culling), 7b (GUI batching), 10 (compat sign-off and its popular-mods test pack; branch
 `test-pack` stays unmerged), the pixel-art palettes other than natural (Neon City, Sunset, Toxic Green, Game Boy).
 **Later, after the release:** phase 2 beyond P2-4 (P2-5, P2-6). P2-3b stays shelved (branch `p2-3b`).
 
 Everything below this section is history where it disagrees with it (SIFTEC suites, strict limits, the old plan).
+
+## Beta: public beta setup (2026-12-01, branch `beta`)
+
+**Status:** see the top of this file.
+
+**Why.** Andre has no test hardware left (R1, `docs/laptop-results/r1.md`, is the only real-hardware result).
+Quicksilver goes out as a public beta and players send bench results from their own PCs.
+
+**What it adds**
+- **Version 1.0.0-beta.1** (`mod_version`): the jars are `quicksilver-1.0.0-beta.1+26.3.jar` and
+  `quicksilver-bench-1.0.0-beta.1+26.3.jar`; `latest` carries those names.
+- **`/qs bench` for players** (`bench/BenchSuite`, `bench/BenchSummary`; in the bench-only jar too). With no scene it
+  says what it does (five scenes, how long, that it saves and leaves the world, what the file holds, nothing uploaded)
+  and waits for `/qs bench confirm`. Then it saves and leaves the player's world or server (the game's own Save and
+  Quit), makes `saves/quicksilver-bench-temporary` (seed 12345, creative, peaceful, commands on: the scenes' world, as
+  CI's core world), plays flythrough, spawn, water_glass, nether and mobs (60 s each, the bench's own scenes, about 9
+  minutes; pause-on-lost-focus off while it runs), writes `<game dir>/quicksilver/bench/summary-<time>.txt` and puts two
+  lines in chat: the file's path, and **[Copy to clipboard]** (the whole summary) with the Bench result form's link. The
+  player stays in the temporary world to read it; leaving it (Save and Quit, or `/qs bench leave`) deletes it, and one a
+  crash left behind is deleted at the next start. A bench aborted early says the player's worlds weren't changed; options
+  it changed go back when it ends, aborts or the game closes. `/qs bench here` and
+  `/qs bench <scene> confirm` work as before.
+- **The summary** (format 1): exactly the README's list (versions, settings line, OS, CPU, GPU, driver and API, RAM
+  and max heap, window, per scene FPS average, 1% low, frames over 50 ms and frames, other mods with versions; Fabric
+  API's own modules folded into fabric-api). No username, world or server name, address or path.
+- **Beta note** (`settings/BetaNote`): on a beta or alpha build's first start, once in a world, one chat line: "Quicksilver
+  beta: thanks for testing! Run /qs bench and share the result: <form link>". Once per version (`beta-note-shown` in the
+  config); a "Beta" section in the settings screen (beta builds only) has the switch (`beta-note=off`). Never in CI's
+  scripted runs (`-Dquicksilver.ci.noBetaNote`) except the bench-suite run, which checks it.
+- **Issue forms** (`.github/ISSUE_TEMPLATE/`): Bench result (the summary, optional vanilla and Sodium summaries,
+  "anything odd?"), Bug report (steps, crash report or log, mod list, screenshots, PC); `config.yml` turns off blank
+  issues and points questions to Discussions.
+- **Docs:** README (a beta banner, "Beta: run the bench and post the result", what the summary holds, the vanilla and
+  Sodium comparison with the bench jar, the beta's known limits), `docs/modrinth.md` (version 1.0.0-beta.1, channel Beta,
+  a beta banner in the description, bench results), CHANGELOG (1.0.0-beta.1), `docs/beta-results.md` (empty tables and
+  the lead chat's steps).
+- **Publish:** the Modrinth version type comes from the tag (`ci/publish-type.sh`: `-beta` beta, `-alpha` alpha, else
+  release); the JSON sent is made by `ci/publish-data.py`.
+- **CI:** `bench-suite` (full mode, and `[beta]` in quick mode; `ci/bench-suite-run.sh`, `ci/bench-suite-check.py`): the
+  client joins a world (ci-sp) with a second world (decoy) it never opens, types `/qs bench`, `/qs bench confirm`, waits
+  for the end, `/qs bench leave`; the check wants the set finished with every scene, the confirm text, one summary with
+  exactly the listed lines and five scenes' numbers and nothing personal, the chat line with the file and the copy
+  button, the temporary world deleted, the saves folder as before and decoy byte for byte as before (SHA-256 of every
+  file). The build job's publish dry run (`ci/publish-dry.sh`): the version type of beta, alpha, release and rc tags,
+  this version's tag, CHANGELOG's entry, both jars' names, fabric.mod.json's version and the Modrinth JSON's type and
+  number (nothing uploaded).
+
+**Review** (a fresh agent, on the branch before its full run). Fixed: leaving a world now does what the pause screen's
+Save and Quit does (the level's quit message, then the saving or progress screen); the next phase is set before the
+calls that can tick the game; the temporary world holds a marker file and only a folder with it is deleted (a bench
+stops instead of overwriting a stranger); an aborted bench says the player's worlds weren't changed; the options go back
+when the game closes; a world that fails to open stops the bench within 20 s; the beta note reads the config once;
+pre-release tags other than `-alpha` (`-rc`) publish as betas; the CI check wants the explain text, exactly five scene
+lines, the beta note once and recorded, and a leftover world deleted at start; README says mod ids, the other report
+files, and that the world generates as the bench plays. Left: findings 1 (generate scene areas first; decision 1) and 7
+(more CI variants; decision 10).
+
+**Runs:** quick `[beta]` run 46620811419 (on the fix branch's code): the set finished, every check passed (summary,
+chat line, temporary world deleted, saves and decoy unchanged), the beta note shown once. Full run 46698307853 (after
+the review's fixes, on main `ecb14d3`): the bench-suite check passed (with the leftover world deleted at start and the
+beta note checked); its first attempt failed only `far_nullscape.far` (0.0195% against 0.0185%) and `.far_mark`
+(0.0034% against 0.001%), one small patch of far terrain drawn differently (12c's open item: real chunks against
+generator samples); the beta changes no rendering code, so the far-nullscape job and the compare were re-run (green),
+the limits not raised. **Open for Andre:** that far terrain patch, now seen on far_nullscape too.
+
+**How to publish the beta** (Andre; nothing here can be done from the repo's files)
+1. **Modrinth project:** modrinth.com, **Create a project**: name Quicksilver, URL `quicksilver`, summary and visibility as
+   in `docs/modrinth.md`; then its settings (categories, environment client and server optional, licence LGPL-3.0-only,
+   source and issues links) and the description from `docs/modrinth.md`. Submit it for review when ready (a draft is
+   fine for the upload: the token reads drafts).
+2. **Token:** modrinth.com, Settings, **Personal access tokens**, Create: scopes *Read projects*, *Read versions* and
+   *Create versions*. Then GitHub, the repo's **Settings > Secrets and variables > Actions > New repository secret**:
+   name `MODRINTH_TOKEN`, the token as its value.
+3. **Tag:** `v1.0.0-beta.1` on main's head once main's full run on it is green (the publish workflow checks that, the
+   tag against `mod_version`, and CHANGELOG's entry; it uploads the jar that run tested, as a **beta**).
+4. Optional, in the repo's Settings: turn on **Discussions** (General > Features; the issue forms' "Questions and ideas"
+   link goes there) and add the labels `bench result` and `bug` (Issues > Labels; the forms apply them when they exist).
+
+**Decisions for Andre** (each the safest that can be undone; how to switch is in each line)
+1. **The temporary world: seed 12345, creative, peaceful, commands on, generated as the bench plays** (the scenes' setup
+   and CI's core world's settings, but not pre-generated as that world is: the flythrough is meant to fly over new
+   terrain, as R1's laptop bench did; the other scenes settle 20 s after teleporting). Alternative: generate each scene's
+   area first (longer, closer to CI). Switch: `BenchSuite.SEED`, `levelSettings`. Alternative: a random seed (not comparable between players). Switch:
+   `BenchSuite.SEED`, `levelSettings`.
+2. **The player's world or server is saved and left first** (the game's own Save and Quit), never benched in. Alternative:
+   bench in the player's world (changes it). Switch: `BenchSuite.start`.
+3. **The player stays in the temporary world at the end** (to read the chat line and click Copy); leaving it deletes it.
+   Alternative: back to the title screen at once (no chat to click). Switch: the `DONE` phase in `BenchSuite`.
+4. **The summary is plain text, "format 1"**, to paste into the form. Alternative: JSON (harder to read in an issue).
+   Switch: `BenchSummary.text`.
+5. **The beta note once per beta version**, 3 s into the first world, with a "Beta" switch in the settings screen (beta
+   builds only). Alternative: every start until a bench is run. Switch: `BetaNote.tick`, `beta-note` in the config.
+6. **Blank issues off; questions to Discussions** (Discussions isn't on: a repository setting, not a file; step 4 above).
+   Alternative: blank issues on. Switch: `.github/ISSUE_TEMPLATE/config.yml`.
+7. **The bench-only jar has the same `/qs bench`** (the README's vanilla and Sodium comparison); its settings line says
+   "none (no Quicksilver)". Switch: `BenchSuite` is in the bench package.
+8. **The 1.0.0 CHANGELOG entry stays, marked as planned**; the beta's entry lists what's new and known. Switch:
+   `CHANGELOG.md`.
+9. **A beta is "featured" on Modrinth** like a release (it is the only version); any pre-release tag but `-alpha`
+   (`-beta`, `-rc`) goes up as a beta. Switch: `ci/publish-data.py`, `ci/publish-type.sh`.
+10. **CI benches the full jar's happy path** (and a leftover world deleted at start); the bench-only jar's `/qs bench`,
+    leaving a server and quitting mid-bench aren't run in CI (the review's suggestion; each is another 10-minute job).
+    Switch: `ci/bench-suite-run.sh`.
+11. **The bench-suite run in every full run** (about 10 minutes, shorter than the longest jobs) and with `[beta]`.
+    Switch: the mode job's matrix in `.github/workflows/build.yml`.
 
 ## Main fix after package 14 (2026-12-01, branch `fix-main-fancy`)
 

@@ -56,6 +56,7 @@ public final class SettingsScreen extends OptionsSubScreen {
         TEXT.put(Speed.FAR_SEEN.key, new String[] {"Seen chunks", "Remembers the chunks you have seen on each server and world (on your computer only; nothing is sent), so far terrain can show them on servers that don't share their seed. Changes the look."});
         TEXT.put(Speed.FOG_SECTIONS.key, new String[] {"Fog culling", "Skips terrain that is wholly hidden in the distance fog. Doesn't change the look."});
         TEXT.put(Speed.TRANSLUCENT_REGIONS.key, new String[] {"Fewer glass draws", "Draws water, glass and ice in fewer batches on Intel and older GPUs. Doesn't change the look."});
+        TEXT.put(BetaNote.KEY, new String[] {"Beta note", "Beta builds: once, when you first play this build, a chat line asks you to run /qs bench and share the result. Off: never. Doesn't change the look."});
         TEXT.put("block-renderer", new String[] {"Block renderer", "Quicksilver's block and item renderer; off uses vanilla's. Doesn't change the look. Needs a restart."});
         TEXT.put("occlusion", new String[] {"Occlusion", "Skips terrain hidden behind other terrain; auto picks the way for your GPU. Doesn't change the look. Needs a restart."});
         TEXT.put("memory", new String[] {"Memory module", "Uses less memory for block states and shapes. Doesn't change the look. Needs a restart."});
@@ -165,6 +166,17 @@ public final class SettingsScreen extends OptionsSubScreen {
         row = new ArrayList<>();
         for (Speed.Setting s : Speed.all().values()) if (s.approximation) row.add(speedButton(s, locked));
         addRows(row);
+
+        // beta: the first start's chat note (beta and alpha builds only)
+        if (BetaNote.isBeta()) {
+            this.list.addHeader(Component.literal("Beta"));
+            CycleButton<String> note = CycleButton.<String>builder(v -> Component.literal(v), BetaNote.on() ? "On" : "Off")
+                .withValues(List.of("On", "Off"))
+                .withTooltip(v -> tip(BetaNote.KEY))
+                .create(0, 0, 150, 20, Component.literal(caption(BetaNote.KEY)), (btn, v) -> BetaNote.setOn(v.equals("On")));
+            made.add(note);
+            addRows(List.of(note));
+        }
 
         this.list.addHeader(Component.literal(Settings.restartNeeded() ? "Modules: restart Minecraft to apply your changes" : "Modules (need a restart)"));
         row = new ArrayList<>();

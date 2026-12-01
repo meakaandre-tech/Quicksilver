@@ -51,6 +51,9 @@ public final class QuicksilverClient implements ClientModInitializer {
         // package 9: the options screen (Video Settings > Quicksilver..., Mod Menu, /qs settings), presets, the config file
         com.meakaandre.quicksilver.settings.Settings.load();
         com.meakaandre.quicksilver.settings.VideoSettingsButton.register();
+        // beta: the bench summary's settings line, and the first start's note asking for a bench result
+        com.meakaandre.quicksilver.bench.BenchSummary.settings = com.meakaandre.quicksilver.settings.Settings::summaryLine;
+        ClientTickEvents.END_CLIENT_TICK.register(com.meakaandre.quicksilver.settings.BetaNote::tick);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {
             for (String name : new String[] {"quicksilver", "qs"}) {
                 dispatcher.register(net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal(name).then(
@@ -168,5 +171,9 @@ public final class QuicksilverClient implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> BenchCommand.register(dispatcher));
         ClientTickEvents.END_CLIENT_TICK.register(BenchRun::tick);
+        // beta: the no-scene bench's set and its temporary world (and one a crash left behind goes at start-up)
+        ClientTickEvents.END_CLIENT_TICK.register(com.meakaandre.quicksilver.bench.BenchSuite::tick);
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> com.meakaandre.quicksilver.bench.BenchSuite.cleanLeftovers());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> com.meakaandre.quicksilver.bench.BenchSuite.stopping());
     }
 }

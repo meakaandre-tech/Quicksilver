@@ -1,5 +1,9 @@
 # Quicksilver
 
+> **Public beta: 1.0.0-beta.1.** Quicksilver has been benchmarked on only one real PC so far (a school laptop, below).
+> Please run `/qs bench` and post the result: it takes about 9 minutes and helps more than anything else.
+> [Post a bench result](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bench-result.yml)
+
 An all-in-one optimisation mod for Minecraft 26.3 on Fabric. Drop it into an instance and the game runs faster.
 Quicksilver replaces Minecraft's renderer and adds speed options, presets, dynamic lights, a built-in shader look, a
 pixel art look, far terrain, and server and memory optimisations. It is built to run well on old integrated graphics (it is tuned on a
@@ -8,6 +12,50 @@ school laptop with Intel UHD graphics) as well as on new machines.
 - **Minecraft:** 26.3 · **Loader:** Fabric 0.19.5 or newer · **Needs:** Fabric API · **Java:** 25
 - **Side:** client and server, both optional (each side works without the other)
 - **Licence:** LGPL-3.0-only
+
+## Beta: run the bench and post the result
+
+1. Play any world with Quicksilver (single player or a server). Type `/qs bench`. It says what it will do and how long it
+   takes. Type `/qs bench confirm` to start.
+2. It saves and leaves your world (or server), makes a new temporary world (seed 12345) and plays five scenes there:
+   flythrough, spawn, water_glass, nether and mobs, about a minute and a half each. The world is generated as the bench
+   plays (as in any new world), so the flythrough measures new terrain loading too. Don't touch the mouse or keyboard
+   until chat says it's done. Your own worlds are never changed.
+3. Chat then shows where the summary file is (`<game folder>/quicksilver/bench/summary-<date>-<time>.txt`; each scene's
+   detailed report is in the same folder) and a **[Copy to clipboard]** button.
+4. Open a [Bench result](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bench-result.yml) issue and
+   paste it. Leave the temporary world (Save and Quit, or `/qs bench leave`): it is deleted.
+
+Nothing is uploaded automatically: you choose whether to post the file.
+
+### What the bench summary contains
+
+Exactly these lines, and nothing else (no username, no world or server name, no IP address, no file paths):
+
+- `quicksilver`: Quicksilver's version (or "not installed" and the bench jar's version)
+- `minecraft`: Minecraft's version
+- `settings`: the settings preset, and the Shader, Look, Far terrain and Lighting (dynamic lights, light glow) settings
+- `os`: operating system, its version and architecture
+- `cpu`: the CPU's name and its number of threads
+- `gpu`: the graphics card's name and vendor
+- `driver`: the graphics driver's version and the graphics API (OpenGL or Vulkan)
+- `ram`: the computer's memory and Minecraft's max heap (the `-Xmx` you gave it)
+- `window`: the game window's size in pixels
+- one line per scene: average FPS, 1% low FPS, frames over 50 ms and the frames measured
+- `other mods`: every other mod installed, as its mod id and version only (Fabric API's own parts as one `fabric-api`)
+
+### Compare with vanilla and Sodium (optional)
+
+For a fair comparison, run the same bench without Quicksilver, in two more instances with the same Minecraft settings
+and memory:
+
+- **Vanilla:** Fabric, Fabric API and `quicksilver-bench-1.0.0-beta.1+26.3.jar` (from the
+  [latest release](https://github.com/meakaandre-tech/Quicksilver/releases/tag/latest) on GitHub). It is only the bench:
+  it changes nothing in the game.
+- **Sodium:** the same, plus Sodium.
+
+Run `/qs bench`, then `/qs bench confirm` in each, and paste each summary into the optional boxes of the same issue.
+Never put Quicksilver and the bench jar in one instance.
 
 ## Features
 
@@ -53,8 +101,9 @@ school laptop with Intel UHD graphics) as well as on new machines.
 - **Server and memory modules.** Lithium-style shortcuts for entity lookups, mob AI and block entity ticking; faster
   chunk saving; smaller block-state tables (FerriteCore's idea). Each one checks at start-up that its hooks
   are in place and otherwise leaves that job to vanilla. They work in single player and on a dedicated server.
-- **Bench.** `/quicksilver bench` (or `/qs bench`) measures frame rate, frame times, draw calls and memory, and writes the
-  results to `latest.log` and `<game dir>/quicksilver/bench/`.
+- **Bench.** `/qs bench` (or `/quicksilver bench`) plays five scenes in a temporary world and writes one summary file
+  to post (see "Beta: run the bench" above); `/qs bench <scene> confirm` or `/qs bench here` measures one scene, with
+  frame times, draw calls and memory in `latest.log` and `<game dir>/quicksilver/bench/`.
 
 ## The settings screen
 
@@ -71,6 +120,8 @@ It has the preset at the top, then:
 - **Shortcuts you can't see:** fog culling and fewer glass draws.
 - **Modules (need a restart):** block renderer, occlusion culling, and the Memory, Logic and Chunks modules with each of
   their optimisations.
+- **Beta** (beta builds only): the beta note, the one chat line on a beta build's first start asking for a bench result
+  (on; switch it off here).
 
 Every button has a tooltip that says what it does and whether it changes the look. Everything is saved in
 `config/quicksilver.properties`, which you can also edit by hand. `/qs speed <option> <value>` changes one option from
@@ -106,6 +157,10 @@ vanilla's 479 MB.
 
 ## Known limits
 
+**This is a beta.** New and so far tested only in CI (software rendering) and on no real PC: far terrain, the pixel art
+look, the shader look and dynamic lights. The only real-hardware results are R1 above, from before most of the speed
+work. Please run `/qs bench` and post the result.
+
 - **Doesn't run with Sodium or Iris shader packs.** Quicksilver does Sodium's job. With Sodium or Iris installed,
   Quicksilver turns itself off, tells you once, and the game runs as if it weren't there.
 - **Far terrain needs the seed.** In single player that is automatic. On a server, the server must run Quicksilver and
@@ -121,7 +176,8 @@ vanilla's 479 MB.
 
 ## Reporting bugs
 
-Open an issue at <https://github.com/meakaandre-tech/Quicksilver/issues> with:
+Open a [Bug report](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bug-report.yml) (questions go to
+[Discussions](https://github.com/meakaandre-tech/Quicksilver/discussions)) with:
 
 - what happened and what you expected, with a screenshot if it's about the picture;
 - your `logs/latest.log` (and the crash report from `crash-reports/` if the game crashed);

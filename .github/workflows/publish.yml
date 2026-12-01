@@ -1,6 +1,6 @@
 name: Publish
 
-# Release prep (2026-11-27): uploads a release to Modrinth when a tag v* is pushed (e.g. v1.0.0), and only then:
+# Release prep (2026-11-27): uploads a version to Modrinth when a tag v* is pushed (e.g. v1.0.0), and only then:
 # - the tag's version is gradle.properties' mod_version at that commit (v1.0.0 <-> mod_version 1.0.0);
 # - main's Build run on that exact commit (a push to main: always the full matrix) finished green;
 # - a MODRINTH_TOKEN secret exists (without one it stops with a message, and nothing is uploaded); a Modrinth personal
@@ -8,6 +8,9 @@ name: Publish
 # The jar uploaded is the one that green run built and tested (its quicksilver-jar artifact), named as Gradle names it
 # (quicksilver-<version>+<minecraft>.jar), to the Modrinth project "quicksilver", with the tag's CHANGELOG.md entry as the
 # changelog. A version already on Modrinth is not uploaded again. Nothing here creates tags or the Modrinth project.
+# Beta (2026-12-01): the version type (Modrinth's release channel) comes from the tag (ci/publish-type.sh): a tag with
+# -beta is uploaded as a beta, with -alpha as an alpha, anything else as a release (v1.0.0-beta.1 -> beta). The JSON sent
+# is made by ci/publish-data.py; CI's build job runs both in a dry run (ci/publish-dry.sh), uploading nothing.
 on:
   push:
     tags: ["v*"]
@@ -56,8 +59,10 @@ jobs:
             exit 1
           fi
           echo "main's green Build run on $GITHUB_SHA: $run"
+          type=$(bash ci/publish-type.sh "$TAG")
+          echo "version type (Modrinth release channel): $type"
           {
-            echo "go=1"; echo "run=$run"; echo "version=$mod"; echo "mc=$mc"
+            echo "go=1"; echo "run=$run"; echo "version=$mod"; echo "mc=$mc"; echo "type=$type"
           } >> "$GITHUB_OUTPUT"
       - name: Get the jar main's green run built
         if: steps.check.outputs.go == '1'
@@ -74,6 +79,7 @@ jobs:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           VERSION: ${{ steps.check.outputs.version }}
           MC: ${{ steps.check.outputs.mc }}
+          VERSION_TYPE: ${{ steps.check.outputs.type }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -95,29 +101,12 @@ jobs:
           if [ "$existing" = yes ]; then
             echo "Version $number is already on Modrinth: not uploaded again"; echo "Version $number was already on Modrinth" >> "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          PROJECT="$project" FABRIC_API="$fabric_api" MODMENU="$modmenu" SODIUM="$sodium" IRIS="$iris" NUMBER="$number" python3 - <<'PY' > /tmp/data.json
-          import json, os
-          print(json.dumps({
-              "name": "Quicksilver %s for %s" % (os.environ["VERSION"], os.environ["MC"]),
-              "version_number": os.environ["NUMBER"],
-              "changelog": open("/tmp/changelog.md").read().strip(),
-              "dependencies": [{"project_id": os.environ["FABRIC_API"], "dependency_type": "required"},
-                               {"project_id": os.environ["MODMENU"], "dependency_type": "optional"},
-                               {"project_id": os.environ["SODIUM"], "dependency_type": "incompatible"},
-                               {"project_id": os.environ["IRIS"], "dependency_type": "incompatible"}],
-              "game_versions": [os.environ["MC"]],
-              "version_type": "release",
-              "loaders": ["fabric"],
-              "featured": True,
-              "project_id": os.environ["PROJECT"],
-              "file_parts": ["file"],
-              "primary_file": "file",
-          }))
-          PY
+          PROJECT="$project" FABRIC_API="$fabric_api" MODMENU="$modmenu" SODIUM="$sodium" IRIS="$iris" NUMBER="$number" CHANGELOG=/tmp/changelog.md \
+            python3 -I ci/publish-data.py > /tmp/data.json
           code=$(curl -sS -o /tmp/answer.json -w '%{http_code}' -A "$ua" -H "Authorization: $MODRINTH_TOKEN" \
             -F "data=</tmp/data.json;type=application/json" -F "file=@$jar;type=application/java-archive" "$api/version")
           if [ "$code" != 200 ]; then echo "::error::Modrinth answered $code"; cat /tmp/answer.json; exit 1; fi
           id=$(python3 -c 'import json; print(json.load(open("/tmp/answer.json"))["id"])')
-          echo "Uploaded $jar as Modrinth version $number ($id)"
+          echo "Uploaded $jar as Modrinth version $number ($id), a $VERSION_TYPE"
           echo "## Published" >> "$GITHUB_STEP_SUMMARY"
           echo "$jar as https://modrinth.com/mod/quicksilver/version/$id" >> "$GITHUB_STEP_SUMMARY"

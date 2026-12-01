@@ -46,7 +46,7 @@ export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1
 Xvfb :99 -screen 0 1280x720x24 >/dev/null 2>&1 &
 export DISPLAY=:99
 sleep 2
-(env -u CI timeout 2400 ./gradlew runClient --no-daemon -Dorg.gradle.console=plain -x compileJava -x processResources -x classes \
+(env -u CI JAVA_TOOL_OPTIONS="-Dquicksilver.ci.noBetaNote=true" timeout 2400 ./gradlew runClient --no-daemon -Dorg.gradle.console=plain -x compileJava -x processResources -x classes \
    --args="--quickPlayMultiplayer localhost --width 1280 --height 720 --username QuicksilverCI" > "$OUT/client-gradle.log" 2>&1
  echo "EXIT $?" >> "$OUT/client-gradle.log") &
 # the run waits for the client; then it plays its ticks and the server stops

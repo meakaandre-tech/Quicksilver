@@ -40,7 +40,7 @@ rd=$(python3 -c "import json; print([s for s in json.load(open('$suitefile'))['s
 printf 'pauseOnLostFocus:false\nglDebugVerbosity:1\nonboardAccessibility:false\ntutorialStep:none\nnarrator:0\nrenderDistance:%s\nsimulationDistance:%s\nguiScale:2\nmaxFps:30\nsoundCategory_master:0.0\nrenderClouds:"false"\nglintSpeed:0.0\nmenuBackgroundBlurriness:0\nchatHeightFocused:0.25\nkey_key.use:22\n' "$rd" "$rd" > run/options.txt
 mkdir -p run/config; rm -f run/config/quicksilver.properties
 rm -f run/logs/latest.log run/logs/*.log.gz
-jvm="-Dquicksilver.ci.serverLoadMs=$SERVER_LOAD_MS"
+jvm="-Dquicksilver.ci.serverLoadMs=$SERVER_LOAD_MS -Dquicksilver.ci.noBetaNote=true"
 (env -u CI JAVA_TOOL_OPTIONS="$jvm" timeout 1800 ./gradlew runClient --no-daemon -Dorg.gradle.console=plain -x compileJava -x processResources -x classes \
    --args="--quickPlaySingleplayer ci-sp --width 1280 --height 720 --username QuicksilverCI" > "$OUT/client-gradle-1.log" 2>&1; echo "EXIT $?" >> "$OUT/client-gradle-1.log") &
 joined=0

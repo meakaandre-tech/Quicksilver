@@ -2,9 +2,33 @@
 
 All notable changes to Quicksilver. Versions are `<version>+<Minecraft version>`.
 
+## 1.0.0-beta.1 (Minecraft 26.3)
+
+The first public **beta**. Everything in 1.0.0 below, released as a beta first: Quicksilver has been benchmarked on only
+one real PC so far (a school laptop, R1), so this beta asks players for bench results from their own PCs.
+
+**Please run `/qs bench` and post the result** as a
+[Bench result](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bench-result.yml) issue.
+
+- **New: `/qs bench` for everyone.** With no scene it plays five scenes (flythrough, spawn, water_glass, nether, mobs) in
+  a new temporary world, never in your own worlds, in about 9 minutes, after you confirm. It writes one summary file
+  (FPS, 1% lows, frames over 50 ms, your settings, Quicksilver and Minecraft versions, OS, CPU, GPU and driver, RAM and
+  max heap, window size, other mods; no names or addresses) and shows a **Copy to clipboard** button. Nothing is
+  uploaded. The bench-only jar has it too, to compare vanilla and Sodium on the same PC.
+- **New: a beta note.** On a beta build's first start, one chat line asks you to run the bench (Video Settings >
+  Quicksilver > Beta turns it off).
+- **New: issue forms** for bench results and bug reports; questions go to Discussions.
+- **Faster Fancy reflections**: the frame they read is copied with a texture copy instead of a full-screen pass.
+- **Fixed:** the mob texture atlas placed textures in the order they first appeared, so the same mob could sample its
+  texture a pixel differently from one session to the next; each texture now has a fixed place.
+
+**Known in this beta:** only one real-hardware test so far (R1, before most of the speed work); far terrain, the pixel
+art look, the shader look and dynamic lights are new and tested only in CI; Create and Flywheel are only smoke-tested;
+Quicksilver doesn't run alongside Sodium or Iris (it turns itself off next to them).
+
 ## 1.0.0 (Minecraft 26.3)
 
-The first public release, for Minecraft 26.3 on Fabric (needs Fabric API).
+Planned as the first release, for Minecraft 26.3 on Fabric (needs Fabric API); published first as 1.0.0-beta.1 above.
 
 - **Renderer:** terrain meshed on worker threads into a compact 16-byte vertex format, packed into a few large GPU
   buffers and drawn with few draw calls; faces turned away from the camera skipped; uploads spread over frames;

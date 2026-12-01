@@ -1,0 +1,37 @@
+name: Bench result
+description: Post what /qs bench measured on your PC (beta testing).
+title: "Bench: <your CPU> / <your GPU>"
+labels: ["bench result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing the Quicksilver beta! In a game with Quicksilver, type `/qs bench`, then `/qs bench confirm`.
+        It plays five scenes in a temporary world (about 9 minutes; don't touch the mouse or keyboard), then puts
+        **Copy to clipboard** in chat. Paste it below. The summary holds no username, world name or IP address
+        (README, "What the bench summary contains").
+  - type: textarea
+    id: summary
+    attributes:
+      label: Bench summary (Quicksilver)
+      description: Paste the whole summary (click "Copy to clipboard" in chat, or open the file the chat message names).
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: vanilla
+    attributes:
+      label: Same bench without Quicksilver (optional)
+      description: The summary from the bench jar on plain Fabric (README, "Compare with vanilla and Sodium").
+      render: text
+  - type: textarea
+    id: sodium
+    attributes:
+      label: Same bench with Sodium (optional)
+      description: The summary from the bench jar next to Sodium.
+      render: text
+  - type: textarea
+    id: odd
+    attributes:
+      label: Anything odd?
+      description: Stutters, things missing or drawn wrong, crashes, what you changed in the settings, anything else.

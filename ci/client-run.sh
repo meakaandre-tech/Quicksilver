@@ -18,6 +18,8 @@ set +e
 bash ci/maven-mirror.sh  # Maven Central through Google's mirror (CI only; ci/maven-mirror.gradle)
 # package 4c: the single-player run has its own script (no dedicated server, the client's integrated one)
 case "$RUN" in sp-*) exec bash ci/sp-run.sh;; esac
+# beta (2026-12-01): the no-scene bench in its temporary world
+case "$RUN" in bench-suite) exec bash ci/bench-suite-run.sh;; esac
 root=$PWD
 OUT=${OUT:-/tmp/out}
 BENCH_SECONDS=${BENCH_SECONDS:-20}
@@ -58,9 +60,10 @@ case "$RUN" in *-old)
   echo "old-GPU profile: MESA_EXTENSION_OVERRIDE='$MESA_EXTENSION_OVERRIDE' MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330";;
 esac
 extra_args=""
-client_jvm=""
+# beta: the first start's chat note stays out of every scripted run but the no-scene bench's (which checks it)
+client_jvm="-Dquicksilver.ci.noBetaNote=true"
 case "$RUN" in *-vk) extra_args="--graphicsBackend vulkan"; echo "Vulkan profile: --graphicsBackend vulkan on lavapipe";; esac
-case "$RUN" in quicksilver-old|quicksilver-2p-old|measure-old|speed-old|preset-*-old) client_jvm="-Dquicksilver.debug.forceIntelMdiIssue=true"; echo "old-GPU Quicksilver run: $client_jvm";; esac
+case "$RUN" in quicksilver-old|quicksilver-2p-old|measure-old|speed-old|preset-*-old) client_jvm="$client_jvm -Dquicksilver.debug.forceIntelMdiIssue=true"; echo "old-GPU Quicksilver run: $client_jvm";; esac
 # package 2b (Andre, 2026-11-02): one more old-GPU run with occlusion culling forced to two-phase (auto is still-camera
 # on that path), so the laptop's plain path is tested with the CPU waiting for the GPU too
 case "$RUN" in quicksilver-2p-old) client_jvm="$client_jvm -Dquicksilver.occlusion=two-phase"; echo "two-phase occlusion run: $client_jvm";; esac

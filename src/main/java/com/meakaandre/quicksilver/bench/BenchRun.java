@@ -19,6 +19,8 @@ public final class BenchRun {
     private enum Stage { SETUP, SETTLE, WAIT_SCREEN, SPEED, MEASURE, DONE }
 
     private static BenchRun current;
+    /** Beta: the last finished run's report (null after an abort, until the next run finishes); the no-scene bench reads it. */
+    static volatile com.google.gson.JsonObject lastReport;
 
     private final Scenes.Scene scene;
     private final String sceneId;
@@ -214,8 +216,8 @@ public final class BenchRun {
         current = null;
         restore(mc);
         try {
-            BenchReport.write(sceneId, seconds, scene, memory);
-            say("Bench " + sceneId + " done: results are in latest.log and quicksilver/bench/.");
+            lastReport = BenchReport.write(sceneId, seconds, scene, memory);
+            if (!BenchSuite.running()) say("Bench " + sceneId + " done: results are in latest.log and quicksilver/bench/.");
         } catch (Exception e) {
             QuicksilverClient.LOG.error("Quicksilver bench could not write its report", e);
             say("Bench " + sceneId + " failed to write its report: " + e);
@@ -231,6 +233,7 @@ public final class BenchRun {
         stage = Stage.DONE;
         current = null;
         restore(Minecraft.getInstance());
+        lastReport = null;
         QuicksilverClient.LOG.warn("QUICKSILVER BENCH ABORTED scene={}: {}", sceneId, why);
         say("Bench " + sceneId + " stopped: " + why + ".");
     }

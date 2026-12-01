@@ -17,18 +17,25 @@
 - **Source:** https://github.com/meakaandre-tech/Quicksilver
 - **Issues:** https://github.com/meakaandre-tech/Quicksilver/issues
 
-## Version 1.0.0
+## Version 1.0.0-beta.1 (the public beta)
 
-- **Version number:** `1.0.0+26.3`
-- **Version name:** Quicksilver 1.0.0 for 26.3
-- **Release channel:** Release
+- **Version number:** `1.0.0-beta.1+26.3`
+- **Version name:** Quicksilver 1.0.0-beta.1 for 26.3
+- **Release channel:** **Beta** (the publish workflow picks it from the tag: `v1.0.0-beta.1` is a beta, a tag with
+  `-alpha` an alpha, a plain tag such as `v1.0.0` a release)
 - **Loaders:** Fabric
 - **Game versions:** 26.3
 - **Dependencies:** Fabric API, **required**. Mod Menu, optional (adds a Configure button). Sodium and Iris:
   **incompatible** (Quicksilver turns itself off next to them).
-- **File:** `quicksilver-1.0.0+26.3.jar` (the publish workflow uploads it with the changelog entry and these dependencies)
+- **File:** `quicksilver-1.0.0-beta.1+26.3.jar` (the publish workflow uploads it with the CHANGELOG.md entry and these
+  dependencies)
 
 ## Description (paste into the project's body)
+
+> **Public beta.** Quicksilver has been benchmarked on only one real PC so far. Please run `/qs bench` in game (about 9
+> minutes, in a temporary world; nothing is uploaded) and post the summary it gives you as a
+> [Bench result](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bench-result.yml) on GitHub.
+> New and tested only in CI so far: far terrain, the pixel art look, the shader look and dynamic lights.
 
 **Quicksilver makes Minecraft 26.3 run faster.** It replaces the game's renderer, adds speed options and presets, and
 brings dynamic lights, a built-in shader look, a pixel art look and far terrain, plus server and memory optimisations,
@@ -58,7 +65,8 @@ first on a school laptop with Intel UHD graphics, and runs on new machines too.
   world-gen mods look right, and keeps them on disk so the next visit shows them at once.
 - **Server and memory modules.** Faster entity, hopper and mob AI ticks, cheaper chunk saving and smaller block-state
   tables, in single player and on servers.
-- **A built-in benchmark:** `/qs bench`.
+- **A built-in benchmark:** `/qs bench` plays five scenes in a temporary world and gives you one summary to share
+  (what's in it: the README's "What the bench summary contains").
 
 ### Settings
 
@@ -78,13 +86,17 @@ water and glass 244 → 393, nether 236 → 383, mobs 229 → 316. 1% lows staye
 - **Far terrain needs the world's seed.** In single player it has it. On a server, the server needs Quicksilver with
   `far-terrain-share=on` in `config/quicksilver.properties` (off by default: the seed lets players find ores and
   bases). Any other server shows the land you have seen there (remembered on your computer, nothing sent).
-- **Create and Flywheel:** tested to load and draw, not checked picture by picture yet.
+- **Create and Flywheel:** only smoke-tested (they load and draw), not checked picture by picture yet.
+- **Beta:** only one real-hardware test so far; far terrain, pixel art, the shader look and dynamic lights are new.
 - Needs **Fabric API**. Java 25.
 
-### Bugs and feedback
+### Bench results, bugs and feedback
 
-Please report problems on [GitHub](https://github.com/meakaandre-tech/Quicksilver/issues) with your
-`logs/latest.log`, your mods list and your graphics card.
+- **Bench results:** run `/qs bench`, click **Copy to clipboard** and paste it into a
+  [Bench result](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bench-result.yml).
+- **Bugs:** a [Bug report](https://github.com/meakaandre-tech/Quicksilver/issues/new?template=bug-report.yml) with your
+  `logs/latest.log` (or crash report), your mods list and screenshots.
+- **Questions:** [Discussions](https://github.com/meakaandre-tech/Quicksilver/discussions).
 
 Quicksilver is open source (LGPL-3.0). It reuses a little code from Fabric API, FerriteCore and Lithium (see NOTICE),
 and none from Sodium or other mods whose licences don't allow it.
