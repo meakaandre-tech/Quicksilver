@@ -1,0 +1,77 @@
+suite=core run=measure-full shard=3
+measure run JVM properties:-Dquicksilver.ci.noBetaNote=true -Dquicksilver.ci.measureOnly=true
+core server and world: from the core-world job
+server: far-terrain-share=on
+measure run: contains_renderer taken out of the jar's fabric.mod.json (Indigo draws)
+pack lock: set core matches ci/pack-lock.txt
+total 3692
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:27 ci-pin.jar
+-rw-r--r-- 1 runner runner 2620967 Dec  1 20:27 fabric-api.jar
+-rw-r--r-- 1 runner runner 1124545 Dec  1 20:27 quicksilver.jar
+total 1132
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:28 ci-pin.jar
+-rw-r--r-- 1 runner runner 1124545 Dec  1 20:28 quicksilver.jar
+sessions: 1|8|-|spawn,water_glass,nether,mobs,outline 2|8|-|translucent_move,particles,animation,animated_items,block_entities 2|8|improvedTransparency=true|water_glass_oit,translucent_move_oit 3|8|-|occlusion,occlusion_move,occlusion_corner 3|8|ao=false|flat_plants 3|12|-|flythrough 4|8|-|lights 4|8|ao=false,quicksilver.block-renderer=off|renderer_off
+session 1: shard 1, not this job's
+session 2: shard 2, not this job's
+session 3: shard 2, not this job's
+scene occlusion: setting up
+scene occlusion: bench done
+scene occlusion_move: setting up
+scene occlusion_move: bench done
+scene occlusion_corner: setting up
+scene occlusion_corner: bench done
+session 5 client options: ao=false
+scene flat_plants: setting up
+scene flat_plants: bench done
+scene flythrough: setting up
+scene flythrough: bench done
+session 7: shard 4, not this job's
+session 8: shard 4, not this job's
+/tmp/out/core-measure-full:
+bench
+client-4.log
+client-5.log
+client-6.log
+client-gradle-4.log
+client-gradle-5.log
+client-gradle-6.log
+drive-flat_plants.json
+drive-flythrough.json
+drive-occlusion-occlusion_move-occlusion_corner.json
+gfx.txt
+joined-4.txt
+joined-5.txt
+joined-6.txt
+mod-ids.txt
+pack-sha256.txt
+run-3.txt
+server-3.log
+shots
+
+/tmp/out/core-measure-full/bench:
+20261201-203039-occlusion.json
+20261201-203345-occlusion_move.json
+20261201-203553-occlusion_corner.json
+20261201-203826-flat_plants.json
+20261201-204039-flythrough.json
+
+/tmp/out/core-measure-full/shots:
+flat_plants.png
+flythrough.png
+occlusion.png
+occlusion_corner.png
+occlusion_corner.x-2916.png
+occlusion_corner.x-2930.png
+occlusion_corner.x-2944.png
+occlusion_move.bare_open.png
+occlusion_move.bare_x2297.png
+occlusion_move.bare_x2300.png
+occlusion_move.bare_x2305.png
+occlusion_move.bare_x2309.png
+occlusion_move.closed.png
+occlusion_move.open.png
+occlusion_move.png
+occlusion_move.x2297.png
+occlusion_move.x2305.png
+occlusion_move.x2309.png

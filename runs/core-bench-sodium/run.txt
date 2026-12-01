@@ -1,0 +1,55 @@
+suite=core run=bench-sodium shard=0
+core server and world: from the core-world job
+pack lock: set core matches ci/pack-lock.txt
+total 2592
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:21 ci-pin.jar
+-rw-r--r-- 1 runner runner 2620967 Dec  1 20:21 fabric-api.jar
+pack: sodium/sodium.jar <- https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar
+pack lock: set sodium matches ci/pack-lock.txt
+total 2084
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:23 ci-pin.jar
+-rw-r--r-- 1 runner runner  188616 Dec  1 20:23 quicksilver-bench.jar
+-rw-r--r-- 1 runner runner 1908068 Dec  1 20:23 sodium.jar
+sessions: 1|8|-|spawn,water_glass,nether,mobs,outline 2|8|-|translucent_move,particles,animation,animated_items,block_entities 2|8|improvedTransparency=true|water_glass_oit,translucent_move_oit 3|8|-|occlusion,occlusion_move,occlusion_corner 3|8|ao=false|flat_plants 3|12|-|flythrough 4|8|-|lights 4|8|ao=false,quicksilver.block-renderer=off|renderer_off
+scene spawn: setting up
+scene spawn: bench done
+scene water_glass: setting up
+scene water_glass: bench done
+scene nether: setting up
+scene nether: bench done
+session 2: no scene of BENCH_SCENES, not started
+session 3: no scene of BENCH_SCENES, not started
+session 4: no scene of BENCH_SCENES, not started
+session 5: no scene of BENCH_SCENES, not started
+scene flythrough: setting up
+scene flythrough: bench done
+session 7: no scene of BENCH_SCENES, not started
+session 8: no scene of BENCH_SCENES, not started
+/tmp/out/core-bench-sodium:
+bench
+client-1.log
+client-6.log
+client-gradle-1.log
+client-gradle-6.log
+drive-flythrough.json
+drive-spawn-water_glass-nether.json
+gfx.txt
+joined-1.txt
+joined-6.txt
+mod-ids.txt
+pack-sha256.txt
+run.txt
+server.log
+shots
+
+/tmp/out/core-bench-sodium/bench:
+20261201-202510-spawn.json
+20261201-202644-water_glass.json
+20261201-202803-nether.json
+20261201-203016-flythrough.json
+
+/tmp/out/core-bench-sodium/shots:
+flythrough.png
+nether.png
+spawn.png
+water_glass.png

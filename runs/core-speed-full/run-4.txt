@@ -1,0 +1,49 @@
+suite=core run=speed-full shard=4
+speed run JVM properties:-Dquicksilver.ci.noBetaNote=true -Dquicksilver.ci.speed=true -Dquicksilver.ci.speedShard=4
+core server and world: from the core-world job
+server: far-terrain-share=on
+pack lock: set core matches ci/pack-lock.txt
+total 3700
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:34 ci-pin.jar
+-rw-r--r-- 1 runner runner 2620967 Dec  1 20:34 fabric-api.jar
+-rw-r--r-- 1 runner runner 1132661 Dec  1 20:34 quicksilver.jar
+total 1140
+-rw-r--r-- 1 runner runner   32720 Dec  1 20:35 ci-pin.jar
+-rw-r--r-- 1 runner runner 1132661 Dec  1 20:35 quicksilver.jar
+sessions: 1|8|-|spawn,water_glass,nether,mobs,outline 2|8|-|translucent_move,particles,animation,animated_items,block_entities 2|8|improvedTransparency=true|water_glass_oit,translucent_move_oit 3|8|-|occlusion,occlusion_move,occlusion_corner 3|8|ao=false|flat_plants 3|12|-|flythrough 4|8|-|lights 4|8|ao=false,quicksilver.block-renderer=off|renderer_off
+scene water_glass: setting up
+scene water_glass: bench done
+scene nether: setting up
+scene nether: bench done
+session 2: no scene with speedAb, not started
+session 3: no scene with speedAb, not started
+session 4: no scene with speedAb, not started
+session 5: no scene with speedAb, not started
+session 6: no scene with speedAb, not started
+session 7: no scene with speedAb, not started
+session 8: no scene with speedAb, not started
+/tmp/out/core-speed-full:
+bench
+client-61.log
+client-gradle-61.log
+drive-water_glass-nether.json
+gfx.txt
+joined-61.txt
+mod-ids.txt
+pack-sha256.txt
+run-4.txt
+server-4.log
+shots
+speed
+
+/tmp/out/core-speed-full/bench:
+20261201-205110-water_glass.json
+20261201-205320-nether.json
+
+/tmp/out/core-speed-full/shots:
+nether.png
+water_glass.png
+
+/tmp/out/core-speed-full/speed:
+20261201-205050-water_glass.json
+20261201-205300-nether.json

@@ -1,0 +1,2500 @@
+{
+  "scene": "flythrough",
+  "time": "2026-12-01T20:04:28.867531525",
+  "rounds": 3,
+  "gatedRounds": 5,
+  "abSeconds": 5.0,
+  "capabilities": "gpuVendor\u003d\"Mesa\" renderer\u003d\"llvmpipe (LLVM 21.1.8, 256 bits)\" driver\u003d\"Mesa 26.0.8-1ubuntu0.3\" gl\u003d3.3 backend\u003dOpenGL os\u003d\"Linux 7.0.0-1020-azure amd64\" windowSystem\u003dX11 cpuCores\u003d4 GL_ARB_multi_draw_indirect\u003dno GL_ARB_buffer_storage\u003dno deviceType\u003dCPU vanilla.multiDrawIndirect\u003dno vanilla.persistentMapping\u003dno vanilla.mdiKnownIssues\u003dyes",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "settings": {
+    "approx.fog-sections": "on",
+    "approx.translucent-regions": "on",
+    "option.opaque-leaves": "off",
+    "option.simple-water": "off",
+    "option.far-detail": "off",
+    "option.entity-distance": "off",
+    "option.block-entity-distance": "off",
+    "option.particle-distance": "off",
+    "option.particle-density": "100%",
+    "option.dynamic-lights": "off",
+    "option.look": "normal",
+    "option.pixel-size": "medium",
+    "option.pixel-dither": "on",
+    "option.pixel-outlines": "on",
+    "option.far-terrain": "off",
+    "option.far-cache": "on",
+    "option.far-seen": "on",
+    "option.shader": "off",
+    "option.shader-water": "on",
+    "option.shader-plants": "on",
+    "option.shader-sky": "on",
+    "option.shader-shadows": "on",
+    "option.shader-reflections": "on",
+    "option.shader-rays": "on",
+    "option.light-glow": "off",
+    "fogSectionsState": "on (fog end confirmed: render distance 1536.0, environmental 1024.0 blocks; using the render-distance fog)"
+  },
+  "hooks": {
+    "ParticleAccessor": "applied",
+    "LightUpdatesProfileMixin": "applied",
+    "FogRendererMixin": "applied",
+    "ParticleEngineSpeedMixin": "applied"
+  },
+  "profile": {
+    "frames": 44,
+    "gpuWaitAtEachStage": true,
+    "profiledFrameMs": 179.48,
+    "stages": [
+      {
+        "stage": "terrain.cutout",
+        "msPerFrame": 59.61,
+        "pct": 33.2,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 14.48
+      },
+      {
+        "stage": "terrain.solid",
+        "msPerFrame": 53.37,
+        "pct": 29.7,
+        "entriesPerFrame": 2.0,
+        "drawsPerFrame": 14.43
+      },
+      {
+        "stage": "other",
+        "msPerFrame": 25.8,
+        "pct": 14.4,
+        "entriesPerFrame": 26.8,
+        "drawsPerFrame": 1.0
+      },
+      {
+        "stage": "terrain.translucent",
+        "msPerFrame": 24.97,
+        "pct": 13.9,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 7.18
+      },
+      {
+        "stage": "gui",
+        "msPerFrame": 8.61,
+        "pct": 4.8,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 1.0
+      },
+      {
+        "stage": "animation",
+        "msPerFrame": 3.19,
+        "pct": 1.8,
+        "entriesPerFrame": 12.3,
+        "drawsPerFrame": 5.11
+      },
+      {
+        "stage": "light.updates",
+        "msPerFrame": 1.81,
+        "pct": 1.0,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "sky",
+        "msPerFrame": 1.5,
+        "pct": 0.8,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 3.0
+      },
+      {
+        "stage": "terrain.prepare",
+        "msPerFrame": 0.73,
+        "pct": 0.4,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "particles.tick",
+        "msPerFrame": 0.02,
+        "pct": 0.0,
+        "entriesPerFrame": 3.5,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "terrain.far",
+        "msPerFrame": 0.01,
+        "pct": 0.0,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "terrain.far-upload",
+        "msPerFrame": 0.01,
+        "pct": 0.0,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "weather",
+        "msPerFrame": 0.0,
+        "pct": 0.0,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      },
+      {
+        "stage": "particles.extract",
+        "msPerFrame": 0.0,
+        "pct": 0.0,
+        "entriesPerFrame": 1.0,
+        "drawsPerFrame": 0.0
+      }
+    ],
+    "note": "time per frame in each stage of the render thread while profiling; on OpenGL every stage boundary waits for the GPU (glFinish), so a stage holds its CPU time and the GPU work it queued (on CI\u0027s software rasteriser the GPU work is CPU time too); the waits make profiled frames slower than plain ones, so read shares, not frame rates. \u0027other\u0027 is everything outside the named stages (the game tick, extraction, vanilla\u0027s frame graph set-up, the frame limiter\u0027s wait if any)."
+  },
+  "profiles": {
+    "option.far-terrain\u003d96": {
+      "frames": 59,
+      "gpuWaitAtEachStage": true,
+      "profiledFrameMs": 133.62,
+      "stages": [
+        {
+          "stage": "terrain.cutout",
+          "msPerFrame": 39.29,
+          "pct": 29.4,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 16.83
+        },
+        {
+          "stage": "terrain.solid",
+          "msPerFrame": 37.77,
+          "pct": 28.3,
+          "entriesPerFrame": 2.0,
+          "drawsPerFrame": 18.49
+        },
+        {
+          "stage": "terrain.far",
+          "msPerFrame": 22.04,
+          "pct": 16.5,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 2.0
+        },
+        {
+          "stage": "terrain.translucent",
+          "msPerFrame": 16.88,
+          "pct": 12.6,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 7.58
+        },
+        {
+          "stage": "other",
+          "msPerFrame": 11.21,
+          "pct": 8.4,
+          "entriesPerFrame": 25.9,
+          "drawsPerFrame": 1.0
+        },
+        {
+          "stage": "gui",
+          "msPerFrame": 3.9,
+          "pct": 2.9,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 1.0
+        },
+        {
+          "stage": "animation",
+          "msPerFrame": 1.25,
+          "pct": 0.9,
+          "entriesPerFrame": 12.2,
+          "drawsPerFrame": 5.08
+        },
+        {
+          "stage": "sky",
+          "msPerFrame": 0.71,
+          "pct": 0.5,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 3.0
+        },
+        {
+          "stage": "terrain.prepare",
+          "msPerFrame": 0.49,
+          "pct": 0.4,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 0.0
+        },
+        {
+          "stage": "terrain.far-upload",
+          "msPerFrame": 0.07,
+          "pct": 0.0,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 0.0
+        },
+        {
+          "stage": "light.updates",
+          "msPerFrame": 0.05,
+          "pct": 0.0,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 0.0
+        },
+        {
+          "stage": "particles.tick",
+          "msPerFrame": 0.01,
+          "pct": 0.0,
+          "entriesPerFrame": 2.7,
+          "drawsPerFrame": 0.0
+        },
+        {
+          "stage": "weather",
+          "msPerFrame": 0.0,
+          "pct": 0.0,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 0.0
+        },
+        {
+          "stage": "particles.extract",
+          "msPerFrame": 0.0,
+          "pct": 0.0,
+          "entriesPerFrame": 1.0,
+          "drawsPerFrame": 0.0
+        }
+      ],
+      "note": "time per frame in each stage of the render thread while profiling; on OpenGL every stage boundary waits for the GPU (glFinish), so a stage holds its CPU time and the GPU work it queued (on CI\u0027s software rasteriser the GPU work is CPU time too); the waits make profiled frames slower than plain ones, so read shares, not frame rates. \u0027other\u0027 is everything outside the named stages (the game tick, extraction, vanilla\u0027s frame graph set-up, the frame limiter\u0027s wait if any)."
+    }
+  },
+  "ab": [
+    {
+      "setting": "approx.fog-sections",
+      "approximation": true,
+      "onValue": 1,
+      "rounds": 5,
+      "windows": [
+        {
+          "frames": 43,
+          "frameMsAvg": 116.31,
+          "frameMsP50": 113.05,
+          "fps": 8.6,
+          "low1pctFps": 5.49,
+          "drawCallsPerFrame": 54.93,
+          "uploadBytesPerFrame": 325744,
+          "terrainTrianglesPerFrame": 615673,
+          "sectionsSeenPerFrame": 0.0,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 419.14,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "off (switched off)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 401,
+          "state": "off"
+        },
+        {
+          "frames": 50,
+          "frameMsAvg": 99.05,
+          "frameMsP50": 96.6,
+          "fps": 10.1,
+          "low1pctFps": 7.84,
+          "drawCallsPerFrame": 54.76,
+          "uploadBytesPerFrame": 239500,
+          "terrainTrianglesPerFrame": 591705,
+          "sectionsSeenPerFrame": 433.52,
+          "sectionsInFogPerFrame": 19.96,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.8,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 457,
+          "state": "on"
+        },
+        {
+          "frames": 49,
+          "frameMsAvg": 101.93,
+          "frameMsP50": 96.7,
+          "fps": 9.81,
+          "low1pctFps": 6.25,
+          "drawCallsPerFrame": 54.76,
+          "uploadBytesPerFrame": 258196,
+          "terrainTrianglesPerFrame": 589219,
+          "sectionsSeenPerFrame": 430.73,
+          "sectionsInFogPerFrame": 18.82,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 400.62,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 502,
+          "state": "on"
+        },
+        {
+          "frames": 49,
+          "frameMsAvg": 100.6,
+          "frameMsP50": 99.95,
+          "fps": 9.94,
+          "low1pctFps": 8.35,
+          "drawCallsPerFrame": 54.92,
+          "uploadBytesPerFrame": 264310,
+          "terrainTrianglesPerFrame": 616732,
+          "sectionsSeenPerFrame": 0.0,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 421.96,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "off (switched off)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 388,
+          "state": "off"
+        },
+        {
+          "frames": 50,
+          "frameMsAvg": 98.65,
+          "frameMsP50": 98.75,
+          "fps": 10.14,
+          "low1pctFps": 8.49,
+          "drawCallsPerFrame": 54.94,
+          "uploadBytesPerFrame": 239205,
+          "terrainTrianglesPerFrame": 615013,
+          "sectionsSeenPerFrame": 0.0,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 420.69,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "off (switched off)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 430,
+          "state": "off"
+        },
+        {
+          "frames": 49,
+          "frameMsAvg": 101.6,
+          "frameMsP50": 96.43,
+          "fps": 9.84,
+          "low1pctFps": 7.54,
+          "drawCallsPerFrame": 54.69,
+          "uploadBytesPerFrame": 242077,
+          "terrainTrianglesPerFrame": 606171,
+          "sectionsSeenPerFrame": 432.73,
+          "sectionsInFogPerFrame": 19.29,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.8,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 478,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 98.17,
+          "frameMsP50": 96.44,
+          "fps": 10.19,
+          "low1pctFps": 7.35,
+          "drawCallsPerFrame": 54.69,
+          "uploadBytesPerFrame": 231305,
+          "terrainTrianglesPerFrame": 604221,
+          "sectionsSeenPerFrame": 433.0,
+          "sectionsInFogPerFrame": 20.16,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.56,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 360,
+          "state": "on"
+        },
+        {
+          "frames": 50,
+          "frameMsAvg": 98.77,
+          "frameMsP50": 96.38,
+          "fps": 10.12,
+          "low1pctFps": 8.14,
+          "drawCallsPerFrame": 55.0,
+          "uploadBytesPerFrame": 238088,
+          "terrainTrianglesPerFrame": 615171,
+          "sectionsSeenPerFrame": 0.0,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 421.2,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "off (switched off)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 403,
+          "state": "off"
+        },
+        {
+          "frames": 49,
+          "frameMsAvg": 101.57,
+          "frameMsP50": 98.23,
+          "fps": 9.85,
+          "low1pctFps": 6.51,
+          "drawCallsPerFrame": 55.0,
+          "uploadBytesPerFrame": 240688,
+          "terrainTrianglesPerFrame": 619640,
+          "sectionsSeenPerFrame": 0.0,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 423.32,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "off (switched off)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 445,
+          "state": "off"
+        },
+        {
+          "frames": 52,
+          "frameMsAvg": 95.73,
+          "frameMsP50": 94.21,
+          "fps": 10.45,
+          "low1pctFps": 8.56,
+          "drawCallsPerFrame": 54.87,
+          "uploadBytesPerFrame": 216389,
+          "terrainTrianglesPerFrame": 597146,
+          "sectionsSeenPerFrame": 431.75,
+          "sectionsInFogPerFrame": 19.42,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.3,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 489,
+          "state": "on"
+        }
+      ],
+      "medians": {
+        "frameMsAvg": {
+          "off": 100.6,
+          "on": 99.05,
+          "onOverOff": 0.9828,
+          "roundRatios": [
+            0.8516,
+            0.9425,
+            0.9939,
+            1.0132,
+            1.0299
+          ]
+        },
+        "frameMsP50": {
+          "off": 98.75,
+          "on": 96.44,
+          "onOverOff": 0.9677,
+          "roundRatios": [
+            0.8545,
+            0.9591,
+            0.9675,
+            0.9765,
+            1.0006
+          ]
+        },
+        "fps": {
+          "off": 9.94,
+          "on": 10.1,
+          "onOverOff": 1.0178,
+          "roundRatios": [
+            0.9704,
+            0.9869,
+            1.0069,
+            1.0609,
+            1.1744
+          ]
+        },
+        "low1pctFps": {
+          "off": 8.14,
+          "on": 7.54,
+          "onOverOff": 1.0178,
+          "roundRatios": [
+            0.7485,
+            0.8881,
+            0.9029,
+            1.3149,
+            1.4281
+          ]
+        },
+        "drawCallsPerFrame": {
+          "off": 54.94,
+          "on": 54.76,
+          "onOverOff": 0.9965,
+          "roundRatios": [
+            0.9944,
+            0.9954,
+            0.9969,
+            0.9971,
+            0.9976
+          ]
+        },
+        "uploadBytesPerFrame": {
+          "off": 240688.0,
+          "on": 239500.0,
+          "onOverOff": 0.9485,
+          "roundRatios": [
+            0.7352,
+            0.899,
+            0.9715,
+            0.9769,
+            1.012
+          ]
+        },
+        "terrainTrianglesPerFrame": {
+          "off": 615673.0,
+          "on": 597146.0,
+          "onOverOff": 0.9689,
+          "roundRatios": [
+            0.9554,
+            0.9611,
+            0.9637,
+            0.9822,
+            0.9856
+          ]
+        },
+        "sectionsInFogPerFrame": {
+          "off": 0.0,
+          "on": 19.42,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sectionsUnderFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "sectionsKeptFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "cutoutLayersSkippedPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "entitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "blockEntitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "particlesDropped": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionDrawnPerFrame": {
+          "off": 421.2,
+          "on": 402.56,
+          "onOverOff": 0.9545,
+          "roundRatios": [
+            0.9494,
+            0.9503,
+            0.9557,
+            0.9575,
+            0.961
+          ]
+        },
+        "occlusionCulledPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionCulledPct": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "stillFramesDrawnInFull": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farCpuMsPerSecond": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farQuadsPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farGpuKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farVramKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farHeapKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesHeld": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "heapUsedMB": {
+          "off": 403.0,
+          "on": 478.0,
+          "onOverOff": 1.1166,
+          "roundRatios": [
+            0.8933,
+            1.0989,
+            1.1116,
+            1.1397,
+            1.2938
+          ]
+        }
+      }
+    },
+    {
+      "setting": "approx.translucent-regions",
+      "approximation": true,
+      "onValue": 1,
+      "rounds": 5,
+      "windows": [
+        {
+          "frames": 51,
+          "frameMsAvg": 97.68,
+          "frameMsP50": 95.83,
+          "fps": 10.24,
+          "low1pctFps": 7.25,
+          "drawCallsPerFrame": 73.84,
+          "uploadBytesPerFrame": 230128,
+          "terrainTrianglesPerFrame": 596664,
+          "sectionsSeenPerFrame": 430.8,
+          "sectionsInFogPerFrame": 19.31,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 400.92,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 352,
+          "state": "off"
+        },
+        {
+          "frames": 52,
+          "frameMsAvg": 95.91,
+          "frameMsP50": 94.34,
+          "fps": 10.43,
+          "low1pctFps": 8.55,
+          "drawCallsPerFrame": 54.88,
+          "uploadBytesPerFrame": 227523,
+          "terrainTrianglesPerFrame": 596730,
+          "sectionsSeenPerFrame": 436.71,
+          "sectionsInFogPerFrame": 21.21,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 405.06,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 400,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 96.83,
+          "frameMsP50": 94.94,
+          "fps": 10.33,
+          "low1pctFps": 8.69,
+          "drawCallsPerFrame": 54.92,
+          "uploadBytesPerFrame": 230934,
+          "terrainTrianglesPerFrame": 604800,
+          "sectionsSeenPerFrame": 432.14,
+          "sectionsInFogPerFrame": 19.9,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.02,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 444,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 97.13,
+          "frameMsP50": 95.18,
+          "fps": 10.3,
+          "low1pctFps": 8.03,
+          "drawCallsPerFrame": 74.76,
+          "uploadBytesPerFrame": 230410,
+          "terrainTrianglesPerFrame": 606835,
+          "sectionsSeenPerFrame": 432.43,
+          "sectionsInFogPerFrame": 19.02,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.13,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 490,
+          "state": "off"
+        },
+        {
+          "frames": 50,
+          "frameMsAvg": 98.72,
+          "frameMsP50": 96.22,
+          "fps": 10.13,
+          "low1pctFps": 7.77,
+          "drawCallsPerFrame": 74.02,
+          "uploadBytesPerFrame": 236705,
+          "terrainTrianglesPerFrame": 592374,
+          "sectionsSeenPerFrame": 434.1,
+          "sectionsInFogPerFrame": 20.26,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.35,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 532,
+          "state": "off"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 97.63,
+          "frameMsP50": 93.65,
+          "fps": 10.24,
+          "low1pctFps": 7.14,
+          "drawCallsPerFrame": 54.86,
+          "uploadBytesPerFrame": 230935,
+          "terrainTrianglesPerFrame": 593551,
+          "sectionsSeenPerFrame": 434.12,
+          "sectionsInFogPerFrame": 20.33,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.46,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 391,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 96.71,
+          "frameMsP50": 95.04,
+          "fps": 10.34,
+          "low1pctFps": 6.66,
+          "drawCallsPerFrame": 54.92,
+          "uploadBytesPerFrame": 229676,
+          "terrainTrianglesPerFrame": 605272,
+          "sectionsSeenPerFrame": 435.12,
+          "sectionsInFogPerFrame": 20.22,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 404.69,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 435,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 96.46,
+          "frameMsP50": 94.3,
+          "fps": 10.37,
+          "low1pctFps": 8.53,
+          "drawCallsPerFrame": 73.8,
+          "uploadBytesPerFrame": 217892,
+          "terrainTrianglesPerFrame": 591983,
+          "sectionsSeenPerFrame": 434.63,
+          "sectionsInFogPerFrame": 21.53,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.21,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 480,
+          "state": "off"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 96.27,
+          "frameMsP50": 94.27,
+          "fps": 10.39,
+          "low1pctFps": 7.97,
+          "drawCallsPerFrame": 75.45,
+          "uploadBytesPerFrame": 232291,
+          "terrainTrianglesPerFrame": 604293,
+          "sectionsSeenPerFrame": 433.55,
+          "sectionsInFogPerFrame": 20.75,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.19,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 525,
+          "state": "off"
+        },
+        {
+          "frames": 52,
+          "frameMsAvg": 95.37,
+          "frameMsP50": 93.45,
+          "fps": 10.49,
+          "low1pctFps": 7.66,
+          "drawCallsPerFrame": 54.87,
+          "uploadBytesPerFrame": 226171,
+          "terrainTrianglesPerFrame": 594599,
+          "sectionsSeenPerFrame": 435.02,
+          "sectionsInFogPerFrame": 20.58,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 404.36,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 373,
+          "state": "on"
+        }
+      ],
+      "medians": {
+        "frameMsAvg": {
+          "off": 97.13,
+          "on": 96.71,
+          "onOverOff": 0.9922,
+          "roundRatios": [
+            0.9819,
+            0.989,
+            0.9907,
+            0.9969,
+            1.0026
+          ]
+        },
+        "frameMsP50": {
+          "off": 95.18,
+          "on": 94.34,
+          "onOverOff": 0.9911,
+          "roundRatios": [
+            0.9733,
+            0.9845,
+            0.9913,
+            0.9975,
+            1.0078
+          ]
+        },
+        "fps": {
+          "off": 10.3,
+          "on": 10.34,
+          "onOverOff": 1.0078,
+          "roundRatios": [
+            0.9971,
+            1.0029,
+            1.0096,
+            1.0109,
+            1.0186
+          ]
+        },
+        "low1pctFps": {
+          "off": 7.97,
+          "on": 7.66,
+          "onOverOff": 0.985,
+          "roundRatios": [
+            0.7808,
+            0.9189,
+            0.9611,
+            1.0822,
+            1.1793
+          ]
+        },
+        "drawCallsPerFrame": {
+          "off": 74.02,
+          "on": 54.88,
+          "onOverOff": 0.7397,
+          "roundRatios": [
+            0.7272,
+            0.7346,
+            0.7412,
+            0.7432,
+            0.7442
+          ]
+        },
+        "uploadBytesPerFrame": {
+          "off": 230410.0,
+          "on": 229676.0,
+          "onOverOff": 0.9888,
+          "roundRatios": [
+            0.9737,
+            0.9756,
+            0.9887,
+            1.0023,
+            1.0541
+          ]
+        },
+        "terrainTrianglesPerFrame": {
+          "off": 596664.0,
+          "on": 596730.0,
+          "onOverOff": 0.9996,
+          "roundRatios": [
+            0.984,
+            0.9966,
+            1.0001,
+            1.002,
+            1.0224
+          ]
+        },
+        "sectionsInFogPerFrame": {
+          "off": 20.26,
+          "on": 20.33,
+          "onOverOff": 1.0136,
+          "roundRatios": [
+            0.9392,
+            0.9918,
+            1.0035,
+            1.0463,
+            1.0984
+          ]
+        },
+        "sectionsUnderFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "sectionsKeptFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "cutoutLayersSkippedPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "entitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "blockEntitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "particlesDropped": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionDrawnPerFrame": {
+          "off": 402.21,
+          "on": 404.36,
+          "onOverOff": 1.0039,
+          "roundRatios": [
+            0.9972,
+            1.0003,
+            1.0054,
+            1.0062,
+            1.0103
+          ]
+        },
+        "occlusionCulledPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionCulledPct": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "stillFramesDrawnInFull": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farCpuMsPerSecond": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farQuadsPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farGpuKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farVramKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farHeapKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesHeld": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "heapUsedMB": {
+          "off": 490.0,
+          "on": 400.0,
+          "onOverOff": 0.8451,
+          "roundRatios": [
+            0.7105,
+            0.735,
+            0.9061,
+            0.9063,
+            1.1364
+          ]
+        }
+      }
+    },
+    {
+      "setting": "option.far-detail",
+      "approximation": false,
+      "onValue": 6,
+      "rounds": 3,
+      "windows": [
+        {
+          "frames": 51,
+          "frameMsAvg": 97.06,
+          "frameMsP50": 93.72,
+          "fps": 10.3,
+          "low1pctFps": 8.02,
+          "drawCallsPerFrame": 54.86,
+          "uploadBytesPerFrame": 230159,
+          "terrainTrianglesPerFrame": 604213,
+          "sectionsSeenPerFrame": 431.98,
+          "sectionsInFogPerFrame": 19.22,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.54,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 419,
+          "state": "off"
+        },
+        {
+          "frames": 69,
+          "frameMsAvg": 71.89,
+          "frameMsP50": 69.84,
+          "fps": 13.91,
+          "low1pctFps": 9.63,
+          "drawCallsPerFrame": 43.57,
+          "uploadBytesPerFrame": 181057,
+          "terrainTrianglesPerFrame": 465076,
+          "sectionsSeenPerFrame": 440.12,
+          "sectionsInFogPerFrame": 29.74,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 264.07,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.4,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 505,
+          "state": "on"
+        },
+        {
+          "frames": 67,
+          "frameMsAvg": 74.16,
+          "frameMsP50": 72.91,
+          "fps": 13.48,
+          "low1pctFps": 8.39,
+          "drawCallsPerFrame": 43.9,
+          "uploadBytesPerFrame": 182496,
+          "terrainTrianglesPerFrame": 461659,
+          "sectionsSeenPerFrame": 444.22,
+          "sectionsInFogPerFrame": 31.09,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 264.66,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 405.37,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 381,
+          "state": "on"
+        },
+        {
+          "frames": 51,
+          "frameMsAvg": 97.65,
+          "frameMsP50": 94.17,
+          "fps": 10.24,
+          "low1pctFps": 7.71,
+          "drawCallsPerFrame": 54.82,
+          "uploadBytesPerFrame": 232775,
+          "terrainTrianglesPerFrame": 592613,
+          "sectionsSeenPerFrame": 434.45,
+          "sectionsInFogPerFrame": 20.08,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 404.08,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 427,
+          "state": "off"
+        },
+        {
+          "frames": 52,
+          "frameMsAvg": 95.99,
+          "frameMsP50": 94.15,
+          "fps": 10.42,
+          "low1pctFps": 7.75,
+          "drawCallsPerFrame": 54.85,
+          "uploadBytesPerFrame": 225020,
+          "terrainTrianglesPerFrame": 589641,
+          "sectionsSeenPerFrame": 431.92,
+          "sectionsInFogPerFrame": 18.94,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.91,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 472,
+          "state": "off"
+        },
+        {
+          "frames": 68,
+          "frameMsAvg": 72.64,
+          "frameMsP50": 70.78,
+          "fps": 13.77,
+          "low1pctFps": 7.96,
+          "drawCallsPerFrame": 43.01,
+          "uploadBytesPerFrame": 176102,
+          "terrainTrianglesPerFrame": 449973,
+          "sectionsSeenPerFrame": 430.74,
+          "sectionsInFogPerFrame": 29.13,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 260.71,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 393.39,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 351,
+          "state": "on"
+        }
+      ],
+      "medians": {
+        "frameMsAvg": {
+          "off": 97.06,
+          "on": 72.64,
+          "onOverOff": 0.7567,
+          "roundRatios": [
+            0.7407,
+            0.7567,
+            0.7594
+          ]
+        },
+        "frameMsP50": {
+          "off": 94.15,
+          "on": 70.78,
+          "onOverOff": 0.7518,
+          "roundRatios": [
+            0.7452,
+            0.7518,
+            0.7742
+          ]
+        },
+        "fps": {
+          "off": 10.3,
+          "on": 13.77,
+          "onOverOff": 1.3215,
+          "roundRatios": [
+            1.3164,
+            1.3215,
+            1.3505
+          ]
+        },
+        "low1pctFps": {
+          "off": 7.75,
+          "on": 8.39,
+          "onOverOff": 1.0882,
+          "roundRatios": [
+            1.0271,
+            1.0882,
+            1.2007
+          ]
+        },
+        "drawCallsPerFrame": {
+          "off": 54.85,
+          "on": 43.57,
+          "onOverOff": 0.7942,
+          "roundRatios": [
+            0.7841,
+            0.7942,
+            0.8008
+          ]
+        },
+        "uploadBytesPerFrame": {
+          "off": 230159.0,
+          "on": 181057.0,
+          "onOverOff": 0.784,
+          "roundRatios": [
+            0.7826,
+            0.784,
+            0.7867
+          ]
+        },
+        "terrainTrianglesPerFrame": {
+          "off": 592613.0,
+          "on": 461659.0,
+          "onOverOff": 0.7697,
+          "roundRatios": [
+            0.7631,
+            0.7697,
+            0.779
+          ]
+        },
+        "sectionsInFogPerFrame": {
+          "off": 19.22,
+          "on": 29.74,
+          "onOverOff": 1.5473,
+          "roundRatios": [
+            1.538,
+            1.5473,
+            1.5483
+          ]
+        },
+        "sectionsUnderFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "sectionsKeptFarPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "cutoutLayersSkippedPerFrame": {
+          "off": 0.0,
+          "on": 264.07,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "entitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "blockEntitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "particlesDropped": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionDrawnPerFrame": {
+          "off": 402.91,
+          "on": 403.4,
+          "onOverOff": 1.0021,
+          "roundRatios": [
+            0.9764,
+            1.0021,
+            1.0032
+          ]
+        },
+        "occlusionCulledPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionCulledPct": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "stillFramesDrawnInFull": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farCpuMsPerSecond": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farQuadsPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farGpuKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farVramKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farHeapKB": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesHeld": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "heapUsedMB": {
+          "off": 427.0,
+          "on": 381.0,
+          "onOverOff": 0.8923,
+          "roundRatios": [
+            0.7436,
+            0.8923,
+            1.2053
+          ]
+        }
+      }
+    },
+    {
+      "setting": "option.far-terrain",
+      "approximation": false,
+      "onValue": 96,
+      "rounds": 3,
+      "windows": [
+        {
+          "frames": 52,
+          "frameMsAvg": 95.19,
+          "frameMsP50": 94.32,
+          "fps": 10.51,
+          "low1pctFps": 8.93,
+          "drawCallsPerFrame": 54.88,
+          "uploadBytesPerFrame": 227114,
+          "terrainTrianglesPerFrame": 590819,
+          "sectionsSeenPerFrame": 430.52,
+          "sectionsInFogPerFrame": 17.96,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 402.17,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 0,
+          "farTilesHeld": 0,
+          "heapUsedMB": 395,
+          "state": "off"
+        },
+        {
+          "frames": 32,
+          "frameMsAvg": 154.63,
+          "frameMsP50": 144.17,
+          "fps": 6.47,
+          "low1pctFps": 4.08,
+          "drawCallsPerFrame": 56.81,
+          "uploadBytesPerFrame": 463949,
+          "terrainTrianglesPerFrame": 590349,
+          "sectionsSeenPerFrame": 413.13,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 12.59,
+          "sectionsKeptFarPerFrame": 4.97,
+          "farKeepWhy": "overhang:air\u003d51, edge:air\u003d7, overhang:oak_leaves\u003d2, overhang:cave_air\u003d2, overhang:glow_lichen\u003d2, edge:cave_air\u003d2, block:raw_copper_block\u003d1, overhang:birch_leaves\u003d1",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 398.21,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 1536.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 490.12,
+          "farQuadsPerFrame": 41982,
+          "farTilesPerFrame": 184,
+          "farGpuKB": 2399,
+          "farVramKB": 16384,
+          "farHeapKB": 3213,
+          "farTilesHeld": 524,
+          "heapUsedMB": 390,
+          "state": "on"
+        },
+        {
+          "frames": 43,
+          "frameMsAvg": 115.23,
+          "frameMsP50": 114.26,
+          "fps": 8.68,
+          "low1pctFps": 6.69,
+          "drawCallsPerFrame": 56.86,
+          "uploadBytesPerFrame": 367554,
+          "terrainTrianglesPerFrame": 592783,
+          "sectionsSeenPerFrame": 415.7,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 14.47,
+          "sectionsKeptFarPerFrame": 6.14,
+          "farKeepWhy": "overhang:air\u003d91, edge:air\u003d16, overhang:cave_air\u003d4, edge:cave_air\u003d4, overhang:oak_leaves\u003d3, overhang:glow_lichen\u003d2, block:raw_copper_block\u003d2, block:cobblestone\u003d1, overhang:birch_leaves\u003d1",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.91,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 1536.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 9.25,
+          "farQuadsPerFrame": 40812,
+          "farTilesPerFrame": 184,
+          "farGpuKB": 2361,
+          "farVramKB": 16384,
+          "farHeapKB": 3223,
+          "farTilesHeld": 524,
+          "heapUsedMB": 488,
+          "state": "on"
+        },
+        {
+          "frames": 52,
+          "frameMsAvg": 94.99,
+          "frameMsP50": 93.65,
+          "fps": 10.53,
+          "low1pctFps": 8.63,
+          "drawCallsPerFrame": 54.9,
+          "uploadBytesPerFrame": 226434,
+          "terrainTrianglesPerFrame": 592650,
+          "sectionsSeenPerFrame": 434.27,
+          "sectionsInFogPerFrame": 20.21,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "overhang:air\u003d91, edge:air\u003d16, overhang:cave_air\u003d4, edge:cave_air\u003d4, overhang:oak_leaves\u003d3, overhang:glow_lichen\u003d2, block:raw_copper_block\u003d2, block:cobblestone\u003d1, overhang:birch_leaves\u003d1",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 403.94,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.2,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 3223,
+          "farTilesHeld": 0,
+          "heapUsedMB": 538,
+          "state": "off"
+        },
+        {
+          "frames": 49,
+          "frameMsAvg": 101.03,
+          "frameMsP50": 98.27,
+          "fps": 9.9,
+          "low1pctFps": 7.31,
+          "drawCallsPerFrame": 54.88,
+          "uploadBytesPerFrame": 240007,
+          "terrainTrianglesPerFrame": 590010,
+          "sectionsSeenPerFrame": 431.53,
+          "sectionsInFogPerFrame": 19.43,
+          "sectionsUnderFarPerFrame": 0.0,
+          "sectionsKeptFarPerFrame": 0.0,
+          "farKeepWhy": "overhang:air\u003d91, edge:air\u003d16, overhang:cave_air\u003d4, edge:cave_air\u003d4, overhang:oak_leaves\u003d3, overhang:glow_lichen\u003d2, block:raw_copper_block\u003d2, block:cobblestone\u003d1, overhang:birch_leaves\u003d1",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 401.54,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 192.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 0.0,
+          "farQuadsPerFrame": 0,
+          "farTilesPerFrame": 0,
+          "farGpuKB": 0,
+          "farVramKB": 0,
+          "farHeapKB": 3223,
+          "farTilesHeld": 0,
+          "heapUsedMB": 372,
+          "state": "off"
+        },
+        {
+          "frames": 43,
+          "frameMsAvg": 116.65,
+          "frameMsP50": 115.07,
+          "fps": 8.57,
+          "low1pctFps": 7.21,
+          "drawCallsPerFrame": 56.88,
+          "uploadBytesPerFrame": 312889,
+          "terrainTrianglesPerFrame": 595637,
+          "sectionsSeenPerFrame": 417.3,
+          "sectionsInFogPerFrame": 0.0,
+          "sectionsUnderFarPerFrame": 14.16,
+          "sectionsKeptFarPerFrame": 5.98,
+          "farKeepWhy": "overhang:air\u003d125, edge:air\u003d22, overhang:cave_air\u003d6, edge:cave_air\u003d6, overhang:oak_leaves\u003d4, overhang:glow_lichen\u003d2, block:raw_copper_block\u003d2, block:cobblestone\u003d1, overhang:birch_leaves\u003d1",
+          "cutoutLayersSkippedPerFrame": 0.0,
+          "entitiesHiddenPerFrame": 0.0,
+          "blockEntitiesHiddenPerFrame": 0.0,
+          "particlesDropped": 0,
+          "occlusionDrawnPerFrame": 405.16,
+          "occlusionCulledPerFrame": 0.0,
+          "occlusionCulledPct": 0.0,
+          "stillFramesDrawnInFull": 0,
+          "fogSections": "on (fog end confirmed: render distance 1536.0, environmental 1024.0 blocks; using the render-distance fog)",
+          "farCpuMsPerSecond": 4.88,
+          "farQuadsPerFrame": 40812,
+          "farTilesPerFrame": 184,
+          "farGpuKB": 2361,
+          "farVramKB": 16384,
+          "farHeapKB": 3223,
+          "farTilesHeld": 524,
+          "heapUsedMB": 464,
+          "state": "on"
+        }
+      ],
+      "medians": {
+        "frameMsAvg": {
+          "off": 95.19,
+          "on": 116.65,
+          "onOverOff": 1.2131,
+          "roundRatios": [
+            1.1546,
+            1.2131,
+            1.6244
+          ]
+        },
+        "frameMsP50": {
+          "off": 94.32,
+          "on": 115.07,
+          "onOverOff": 1.2201,
+          "roundRatios": [
+            1.171,
+            1.2201,
+            1.5285
+          ]
+        },
+        "fps": {
+          "off": 10.51,
+          "on": 8.57,
+          "onOverOff": 0.8243,
+          "roundRatios": [
+            0.6156,
+            0.8243,
+            0.8657
+          ]
+        },
+        "low1pctFps": {
+          "off": 8.63,
+          "on": 6.69,
+          "onOverOff": 0.7752,
+          "roundRatios": [
+            0.4569,
+            0.7752,
+            0.9863
+          ]
+        },
+        "drawCallsPerFrame": {
+          "off": 54.88,
+          "on": 56.86,
+          "onOverOff": 1.0357,
+          "roundRatios": [
+            1.0352,
+            1.0357,
+            1.0364
+          ]
+        },
+        "uploadBytesPerFrame": {
+          "off": 227114.0,
+          "on": 367554.0,
+          "onOverOff": 1.6232,
+          "roundRatios": [
+            1.3037,
+            1.6232,
+            2.0428
+          ]
+        },
+        "terrainTrianglesPerFrame": {
+          "off": 590819.0,
+          "on": 592783.0,
+          "onOverOff": 1.0002,
+          "roundRatios": [
+            0.9992,
+            1.0002,
+            1.0095
+          ]
+        },
+        "sectionsInFogPerFrame": {
+          "off": 19.43,
+          "on": 0.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sectionsUnderFarPerFrame": {
+          "off": 0.0,
+          "on": 14.16,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sectionsKeptFarPerFrame": {
+          "off": 0.0,
+          "on": 5.98,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "cutoutLayersSkippedPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "entitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "blockEntitiesHiddenPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "particlesDropped": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionDrawnPerFrame": {
+          "off": 402.17,
+          "on": 403.91,
+          "onOverOff": 0.9999,
+          "roundRatios": [
+            0.9902,
+            0.9999,
+            1.009
+          ]
+        },
+        "occlusionCulledPerFrame": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "occlusionCulledPct": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "stillFramesDrawnInFull": {
+          "off": 0.0,
+          "on": 0.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farCpuMsPerSecond": {
+          "off": 0.0,
+          "on": 9.25,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            46.25
+          ]
+        },
+        "farQuadsPerFrame": {
+          "off": 0.0,
+          "on": 40812.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "farTilesPerFrame": {
+          "off": 0.0,
+          "on": 184.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "farGpuKB": {
+          "off": 0.0,
+          "on": 2361.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "farVramKB": {
+          "off": 0.0,
+          "on": 16384.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "farHeapKB": {
+          "off": 3223.0,
+          "on": 3223.0,
+          "onOverOff": 1.0,
+          "roundRatios": [
+            0.0,
+            1.0,
+            1.0
+          ]
+        },
+        "farTilesHeld": {
+          "off": 0.0,
+          "on": 524.0,
+          "onOverOff": 0.0,
+          "roundRatios": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "heapUsedMB": {
+          "off": 395.0,
+          "on": 464.0,
+          "onOverOff": 0.9873,
+          "roundRatios": [
+            0.9071,
+            0.9873,
+            1.2473
+          ]
+        }
+      }
+    }
+  ],
+  "problems": []
+}
