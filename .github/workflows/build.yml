@@ -29,6 +29,7 @@ jobs:
       logs: ${{ steps.m.outputs.logs }}
       quick_vulkan: ${{ steps.m.outputs.quick_vulkan }}
       extra_runs: ${{ steps.m.outputs.extra_runs }}
+      probe: ${{ steps.m.outputs.probe }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -87,6 +88,16 @@ jobs:
             suites='"core"'
             case "$MESSAGE" in *"[terralith]"*) suites="$suites,\"terralith\"";; esac
             server_suites="[$suites]"
+            # main fix (2026-12-01): [speed-probe] (or [speed-probe:N]) replaces the whole quick run with four copies of
+            # speed job N (default 4: the water scene's shader look) of each speed profile, each on its own runner, to show
+            # how far a speed gate's reading moves between runners (ci/speed-probe.py). No other check runs: a probe
+            # is a measurement, never a pre-merge run.
+            case "$MESSAGE" in *"[speed-probe"*)
+              pshard=$(printf '%s' "$MESSAGE" | sed -n 's/.*\[speed-probe:\([0-9]\)\].*/\1/p' | head -1)
+              matrix=$(PSHARD="${pshard:-4}" python3 -c 'import json,os; k=int(os.environ["PSHARD"]); print(json.dumps({"include":[{"suite":"core","run":r,"shard":k,"rep":n} for n in (1,2,3,4) for r in ("speed-old","speed-full")]},separators=(",",":")))')
+              server_suites='["core"]'
+              echo "probe=1" >> "$GITHUB_OUTPUT";;
+            esac
           fi
           # package A: the matrix's speed and smoke runs, so their checks fail on a run that produced nothing
           echo "extra_runs=$(echo "$matrix" | python3 -c 'import json,sys; print(" ".join(i["run"] for i in json.load(sys.stdin).get("include",[]) if i["run"].startswith(("speed-","quicksilver-smoke","preset-","far-","conflict-"))))')" >> "$GITHUB_OUTPUT"
@@ -462,7 +473,7 @@ jobs:
           SUITE: ${{ matrix.suite }}
           RUN: ${{ matrix.run }}
           SHARD: ${{ matrix.shard }}
-          OUT: /tmp/out/${{ matrix.suite }}-${{ matrix.run }}
+          OUT: /tmp/out/${{ matrix.suite }}-${{ matrix.run }}${{ matrix.rep && format('-r{0}', matrix.rep) || '' }}
           BENCH_SECONDS: "20"
           # the bench-only runs (package 4b) bench these scenes only
           BENCH_SCENES: "spawn flythrough water_glass nether"
@@ -477,7 +488,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: res-${{ matrix.suite }}-${{ matrix.run }}-${{ matrix.shard }}
+          name: res-${{ matrix.suite }}-${{ matrix.run }}-${{ matrix.shard }}${{ matrix.rep && format('-r{0}', matrix.rep) || '' }}
           path: /tmp/out
 
   queue:
@@ -529,7 +540,7 @@ jobs:
           SUITE: ${{ matrix.suite }}
           RUN: ${{ matrix.run }}
           SHARD: ${{ matrix.shard }}
-          OUT: /tmp/out/${{ matrix.suite }}-${{ matrix.run }}
+          OUT: /tmp/out/${{ matrix.suite }}-${{ matrix.run }}${{ matrix.rep && format('-r{0}', matrix.rep) || '' }}
           BENCH_SECONDS: "20"
           # the bench-only runs (package 4b) bench these scenes only
           BENCH_SCENES: "spawn flythrough water_glass nether"
@@ -544,7 +555,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: res-${{ matrix.suite }}-${{ matrix.run }}-${{ matrix.shard }}
+          name: res-${{ matrix.suite }}-${{ matrix.run }}-${{ matrix.shard }}${{ matrix.rep && format('-r{0}', matrix.rep) || '' }}
           path: /tmp/out
 
   compare:
@@ -571,6 +582,15 @@ jobs:
         shell: bash
         run: |
           set +e
+          if [ "${{ needs.mode.outputs.probe }}" = "1" ]; then
+            # main fix (2026-12-01): a speed probe reports its copies only (ci/speed-probe.py)
+            mkdir -p /tmp/ci/compare
+            python3 -I ci/speed-probe.py /tmp/res /tmp/ci/compare > /dev/null
+            st=$?
+            cat /tmp/ci/compare/speed-probe.md >> "$GITHUB_STEP_SUMMARY"
+            echo "status=$st" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           python3 -m pip install --quiet --break-system-packages pillow numpy
           CI_MODE="${{ needs.mode.outputs.mode }}" CI_QUICK_VULKAN="${{ needs.mode.outputs.quick_vulkan }}" python3 ci/compare.py /tmp/res /tmp/ci/compare
           st=$?
@@ -631,6 +651,8 @@ jobs:
     # the world every scripted run of a suite starts from (vanilla, generated once per run of this workflow); 12c follow-up:
     # no longer after the queue job, so the server-perf jobs (up to 17 min) start early instead of ending the run
     needs: [mode, build]
+    # main fix (2026-12-01): a speed probe ([speed-probe]) runs nothing but its speed copies
+    if: ${{ needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -670,7 +692,7 @@ jobs:
 
   server:
     needs: [mode, build, server-base]
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -723,7 +745,7 @@ jobs:
     # Package L: the scenes run in three groups on three runners (each scene's rounds still alternate on one runner, so
     # its ratios still pair runs of one machine); about 10-18 minutes each instead of 45 in one job
     needs: [mode, build, server-base]
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -773,7 +795,7 @@ jobs:
     # Package L: flyover on one runner, the save, churn and kill scenes on another (each scene's rounds still alternate
     # on one runner); about 23 and 19 minutes instead of 48 in one job. The fly-over is split over three groups (below).
     needs: [mode, build]
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -828,8 +850,8 @@ jobs:
   server-net:
     # the network check: a vanilla client on a Quicksilver server and a Quicksilver client on a vanilla server,
     # through the scripted run (ci/server/net-run.sh)
-    needs: [build, server-base]
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [mode, build, server-base]
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 80
     strategy:
@@ -878,7 +900,7 @@ jobs:
 
   server-compare:
     needs: [mode, build, server, server-net, server-perf, server-chunks]
-    if: always()
+    if: ${{ always() && needs.mode.outputs.probe != '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

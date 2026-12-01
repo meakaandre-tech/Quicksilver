@@ -77,6 +77,9 @@ flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 
 **Package 14** (a built-in, pixel-locked shader look, Off/Fast/Fancy, and light glow): see "Package 14" below,
 "Decisions for Andre" there. Squash-merged into main 2026-12-01 (branch full run 46489195648 green, 62 min).
 
+**Main fix after package 14** (2026-12-01, branch `fix-main-fancy`): main's Fancy speed gate and lights.all_fast flake;
+see "Main fix after package 14" below, "Decisions for Andre" there.
+
 **Still to do, in order:** R2 (laptop bench,
 `docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
 `preset=low-end` turns on more; add pixel art against Normal), R (release: laptop bench, then Modrinth).
@@ -86,6 +89,58 @@ flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 
 **Later, after the release:** phase 2 beyond P2-4 (P2-5, P2-6). P2-3b stays shelved (branch `p2-3b`).
 
 Everything below this section is history where it disagrees with it (SIFTEC suites, strict limits, the old plan).
+
+## Main fix after package 14 (2026-12-01, branch `fix-main-fancy`)
+
+**Status:** see the top of this file.
+
+**What was red.** Main's full run 46524848095 (`026012d`) failed one speed gate: `option.shader=2` (Fancy) in the
+water scene on the old-GPU profile, x1.656 against its 1.60 limit (rounds 1.62, 1.66, 1.70); the branch's runs had read
+1.46-1.47. An earlier main run (46512483905) had `lights.all_fast` at 0.0035% against 0.001% (single pixels on the armor
+stand), never on a branch.
+
+**Fancy: runner noise or real?** Both. The gate's three rounds were tight within that run (1.62-1.70): a slow runner,
+not a noisy round. To see the spread over runners the speed bench now names the runner's CPU (`probe/Machine`, OSHI; in
+every speed JSON and speed.md's scene headings), the shader look gets 7 rounds (geometric mean without the highest and
+lowest, as every gated switch) and its reflections 5, and `[speed-probe]` runs four copies of a speed job per profile on
+separate runners (`ci/speed-probe.py`). GitHub's runners have at least five CPUs (AMD EPYC 7763, 9V74, 9V45; Intel
+Xeon 6975P-C, Platinum 8370C and 8573C), and software rendering (llvmpipe) speed differs between them.
+
+| Fancy on/off, frame time (water scene) | runners | old-GPU: lowest / median / highest | full: lowest / median / highest |
+|---|---|---|---|
+| before (main's code; probe 46607571433) | 8 | 1.437 / 1.467 / 1.487 | 1.419 / 1.424 / 1.434 |
+| before, another probe (46612107591, its march halved: no gain) | 8 | 1.422 / 1.480 / 1.543 | 1.398 / 1.429 / 1.449 |
+| after (frame copy by texture copy; probe 46620785834) | 8 | 1.372 / 1.397 / 1.425 | 1.361 / 1.376 / 1.385 |
+| reflections alone (with Fancy), before / after | 8 / 8 | 1.071-1.141 / 1.038-1.069 | 1.074-1.098 / 1.028-1.056 |
+
+Fancy was within 0.06 of its limit on a slow runner (1.543) besides main's 1.656, so it was made cheaper. A stage profile
+of Fancy (`@4:profile:option.shader=2` in the water scene; the look's passes are profile stages now) showed where:
+shadows 7-9 ms, sky and rays 4-5, the water pass 3.5-4.5, and the frame copy reflections read 2.0-2.6 ms of a 42-68 ms
+frame (a full-screen shader pass). That copy is now the device's own texture copy (0.3-0.55 ms; the shader pass stays
+as a fallback when the frame can't be copied). Tried and dropped (no measurable gain, the picture would change): the
+reflection march in clip space, no march where it can't move a pixel by 6/255, testing every second step. The water
+shader is unchanged, so the picture is the same.
+
+**lights.all_fast.** The entity atlas packed textures into its pages in the order they first appeared, and that order
+differs between sessions (one full run's four lights benches had 3, 5 or 6 textures in it, with different bytes); a
+texture's place changes how its UVs round at texel edges, so a cutout edge of the armor stand could flip a pixel
+against the floor behind it. Now a texture's place comes from its identity only: fixed square cells per size class (up
+to 64, 128 and 256 texels; 49, 9 and 1 to a page), a home cell from a fixed hash of its name and address modes, and the
+cells kept in order (Amble and Knuth's ordered linear probing: a texture that sorts before an occupant takes its cell),
+so the layout depends only on which textures are in, never on their order. The bench JSON lists every slot
+(`entityAtlas.slots`) and counts moves. The limit stays 0.001%.
+
+**Run time.** Speed job 4 (the water scene) takes about 20 minutes with the extra rounds and the profile (16 before),
+inside the longest jobs' 21.
+
+**Decisions for Andre** (each the safest that can be undone; how to switch is in each line)
+1. **The Fancy gate stays at 1.60**, measured over 7 rounds; reflections made cheaper by a texture copy (no picture
+   change). Alternative: also cheaper shadows (the largest part, 7-9 ms). Switch: `SpeedBench.rounds`, `ShaderLook.copyFrame`.
+2. **Entity atlas slots by identity** (fixed cells, ordered probing; size classes on their own pages, so a 128-texel mob
+   texture no longer shares a page with 64-texel ones: one more draw where both are on screen). Alternative: the old
+   shelves (fewer pages, order-dependent). Switch: `EntityAtlas.place`, `CLASS_MAX`.
+3. **`[speed-probe]` kept** for later speed questions (four runner copies of one speed job, nothing else runs; never a
+   pre-merge run). Switch: the mode job in `.github/workflows/build.yml`.
 
 ## Package 14: shader look (2026-11-30, branch `package-14`)
 

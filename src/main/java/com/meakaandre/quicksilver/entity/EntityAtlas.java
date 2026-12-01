@@ -293,17 +293,26 @@ public final class EntityAtlas {
     private record SlotKey(Identifier location, AddressMode u, AddressMode v) {
     }
 
-    /** Where one texture sits in a page: the model's UVs (0..1 over the texture) map into it. */
+    /**
+     * Where one texture sits in a page: the model's UVs (0..1 over the texture) map into it. Main fix (2026-12-01): a
+     * slot's place comes from its texture's identity only ({@link #place}), so it is the same in every session whatever
+     * else was drawn first; a slot may move once when a texture that sorts before it arrives (ordered hashing).
+     */
     static final class Slot implements UvMapping {
-        final int page;
+        final SlotKey key;
         final GpuTexture source;
-        final double x, y, w, h;
+        final int cls;
+        /** The texture with its one-texel ring (ABGR, {@code w + 2} x {@code h + 2}), kept for a move. */
+        final int[] padded;
+        final double w, h;
+        int page, cell = -1;
+        double x, y;
 
-        Slot(int page, GpuTexture source, int x, int y, int w, int h) {
-            this.page = page;
+        Slot(SlotKey key, GpuTexture source, int cls, int[] padded, int w, int h) {
+            this.key = key;
             this.source = source;
-            this.x = x;
-            this.y = y;
+            this.cls = cls;
+            this.padded = padded;
             this.w = w;
             this.h = h;
         }
@@ -322,7 +331,6 @@ public final class EntityAtlas {
     private static final class Page extends AbstractTexture {
         final int index;
         final Identifier id;
-        int cx, cy, rowH;
 
         Page(int index) {
             this.index = index;
@@ -333,21 +341,98 @@ public final class EntityAtlas {
             textureView = device.createTextureView(texture);
             sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         }
+    }
 
-        /** Top-left of a free {@code w} x {@code h} area, or null when the page is full (simple shelves). */
-        int[] place(int w, int h) {
-            if (cx + w > PAGE) {
-                cy += rowH;
-                cx = 0;
-                rowH = 0;
+    /**
+     * Main fix (2026-12-01, lights.all_fast once 0.0035% on main's run 46512483905, single pixels on the armor stand): the
+     * slots used to be packed in the order textures arrived, which differs between sessions (the bench's lights scene
+     * found 3, 5 or 6 textures in the atlas, in different orders, in one run's four sessions), and a texture's place
+     * changes how its UVs round at texel edges. Now each size class (up to 64, 128 and 256 texels a side) has fixed
+     * square cells, its own pages, and one line of cells across them; a texture's home cell comes from a fixed hash of its
+     * name and address modes, and the line is kept ordered (Amble and Knuth's ordered linear probing: a newcomer that sorts
+     * before an occupant takes its cell, the occupant moves on), so the layout depends only on which textures are in the
+     * atlas, never on their order, and a texture keeps its home cell unless one that collides with it is in.
+     */
+    private static final int[] CLASS_MAX = {64, 128, 256};
+    private static final List<List<Slot>> CELLS = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+    private static final List<List<Page>> CLASS_PAGES = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+
+    private static int cellSize(int cls) {
+        return CLASS_MAX[cls] + 2;
+    }
+
+    private static int perRow(int cls) {
+        return PAGE / cellSize(cls);
+    }
+
+    private static int perPage(int cls) {
+        return perRow(cls) * perRow(cls);
+    }
+
+    /** A fixed hash of the texture's identity (String.hashCode is specified, so the same in every session). */
+    private static int home(SlotKey k, int cls) {
+        int h = k.location().toString().hashCode() * 31 + k.u().ordinal() * 7 + k.v().ordinal();
+        h ^= h >>> 16;
+        h *= 0x45D9F3B;
+        h ^= h >>> 16;
+        return Math.floorMod(h, perPage(cls));
+    }
+
+    private static int order(SlotKey a, SlotKey b) {
+        int c = a.location().toString().compareTo(b.location().toString());
+        if (c != 0) return c;
+        c = Integer.compare(a.u().ordinal(), b.u().ordinal());
+        return c != 0 ? c : Integer.compare(a.v().ordinal(), b.v().ordinal());
+    }
+
+    /** Puts {@code s} in its class's line of cells (moving any texture that sorts after it one on), uploading as it goes. */
+    private static void place(Slot s, CommandEncoder enc) {
+        List<Slot> cells = CELLS.get(s.cls);
+        Slot cur = s;
+        int i = home(s.key, s.cls);
+        while (true) {
+            while (cells.size() <= i) cells.add(null);
+            Slot occ = cells.get(i);
+            if (occ == null || order(cur.key, occ.key) < 0) {
+                cells.set(i, cur);
+                put(cur, i, enc);
+                if (occ == null) return;
+                cur = occ;
             }
-            if (cy + h > PAGE) return null;
-            int[] at = {cx, cy};
-            cx += w;
-            rowH = Math.max(rowH, h);
-            return at;
+            i++;
         }
     }
+
+    /** Writes {@code s} into cell {@code i} of its class (making the class's page when it is the first there). */
+    private static void put(Slot s, int i, CommandEncoder enc) {
+        int cls = s.cls, per = perPage(cls), row = perRow(cls), size = cellSize(cls);
+        List<Page> pages = CLASS_PAGES.get(cls);
+        int pi = i / per, c = i % per;
+        while (pages.size() <= pi) {
+            Page page = new Page(PAGES.size());
+            Minecraft.getInstance().getTextureManager().register(page.id, page);
+            PAGES.add(page);
+            pages.add(page);
+        }
+        Page page = pages.get(pi);
+        int px = (c % row) * size, py = (c / row) * size;
+        int sw = (int) s.w + 2, sh = (int) s.h + 2;
+        try (NativeImage img = new NativeImage(NativeImage.Format.RGBA, sw, sh, false)) {
+            for (int yy = 0; yy < sh; yy++) {
+                for (int xx = 0; xx < sw; xx++) img.setPixelABGR(xx, yy, s.padded[yy * sw + xx]);
+            }
+            enc.writeToTexture(page.getTexture(), img, 0, 0, px, py);
+        }
+        if (s.cell >= 0) moves++;
+        uploads++;
+        uploadBytes += (long) sw * sh * 4;
+        s.page = page.index;
+        s.cell = i;
+        s.x = px + 1;
+        s.y = py + 1;
+    }
+
+    private static long moves;
 
     /** The slot of {@code t}'s texture, made and filled now if it can be; null: vanilla's path for this submit. */
     private static Slot slot(Template t, AbstractTexture src) throws Exception {
@@ -385,33 +470,15 @@ public final class EntityAtlas {
             return skipSlot("resource not readable");
         }
         int sw = w + 2, sh = h + 2;
-        // pages fill in order; after a reload empties them, the first pages are used again before any new one is made
-        Page page = null;
-        int[] at = null;
-        for (Page p : PAGES) {
-            at = p.place(sw, sh);
-            if (at != null) {
-                page = p;
-                break;
-            }
-        }
-        if (at == null) {
-            page = new Page(PAGES.size());
-            Minecraft.getInstance().getTextureManager().register(page.id, page);
-            PAGES.add(page);
-            at = page.place(sw, sh);
-        }
         boolean repU = key.u() == AddressMode.REPEAT, repV = key.v() == AddressMode.REPEAT;
-        try (NativeImage padded = new NativeImage(NativeImage.Format.RGBA, sw, sh, false)) {
-            for (int py = 0; py < sh; py++) {
-                int sy = edge(py - 1, h, repV);
-                for (int px = 0; px < sw; px++) padded.setPixelABGR(px, py, pixels[sy * w + edge(px - 1, w, repU)]);
-            }
-            enc.writeToTexture(page.getTexture(), padded, 0, 0, at[0], at[1]);
+        int[] padded = new int[sw * sh];
+        for (int py = 0; py < sh; py++) {
+            int sy = edge(py - 1, h, repV);
+            for (int px = 0; px < sw; px++) padded[py * sw + px] = pixels[sy * w + edge(px - 1, w, repU)];
         }
-        uploads++;
-        uploadBytes += (long) sw * sh * 4;
-        slot = new Slot(page.index, g, at[0] + 1, at[1] + 1, w, h);
+        int cls = Math.max(w, h) <= CLASS_MAX[0] ? 0 : Math.max(w, h) <= CLASS_MAX[1] ? 1 : 2;
+        slot = new Slot(key, g, cls, padded, w, h);
+        place(slot, enc);
         SLOTS.put(key, slot);
         return slot;
     }
@@ -435,9 +502,8 @@ public final class EntityAtlas {
         if (!rebuildPending || state != State.ON) return;
         rebuildPending = false;
         SLOTS.clear();
-        for (Page p : PAGES) {
-            p.cx = p.cy = p.rowH = 0;
-        }
+        // the pages stay (registered textures); their cells refill as textures are used again, in the same places
+        for (List<Slot> cells : CELLS) cells.clear();
         QuicksilverClient.LOG.info("Quicksilver entity atlas: a texture was reloaded, the atlas refills from empty");
     }
 
@@ -509,6 +575,12 @@ public final class EntityAtlas {
         o.addProperty("vanillaRenderTypesSeen", BY_TYPE.size());
         o.addProperty("uploads", uploads);
         o.addProperty("uploadBytes", uploadBytes);
+        o.addProperty("moves", moves);
+        // main fix (2026-12-01): where each texture sits (the same in every session for the same set of textures)
+        JsonArray slots = new JsonArray();
+        SLOTS.values().stream().sorted((a, b) -> order(a.key, b.key))
+            .forEach(sl -> slots.add(sl.key.location() + " " + sl.key.u() + "/" + sl.key.v() + ": page " + sl.page + " at " + (int) sl.x + "," + (int) sl.y));
+        o.add("slots", slots);
         o.addProperty("modelSubmitsPerFrame", per(submits, frames));
         o.addProperty("redirectedPerFrame", per(redirected, frames));
         o.add("skippedPerFrame", top(SKIPPED, frames));

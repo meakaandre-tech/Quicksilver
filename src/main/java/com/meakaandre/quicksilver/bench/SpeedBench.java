@@ -41,11 +41,17 @@ import net.minecraft.client.Minecraft;
 final class SpeedBench {
     static final boolean ENABLED = Boolean.getBoolean("quicksilver.ci.speed");
     static final double PROFILE_SECONDS = 8, AB_SECONDS = 5, WARM_SECONDS = 2;
-    static final int ROUNDS = 3, GATED_ROUNDS = 5;
+    static final int ROUNDS = 3, GATED_ROUNDS = 5, SHADER_ROUNDS = 7;
 
-    /** Rounds for a switch: five for the ones CI gates (approximations, CI switches, dynamic lights' and the pixel art look's cost), three for other options. */
+    /**
+     * Rounds for a switch: five for the ones CI gates (approximations, CI switches, dynamic lights' and the pixel art look's
+     * cost) and for the shader look's reflections (the effect its Fancy gate depends on most), seven for the shader look
+     * itself (main's run 46524848095: Fancy 1.656 against its 1.60 gate from the median of three rounds, where the
+     * branch's runs read 1.46-1.47), three for other options.
+     */
     static int rounds(Speed.Setting s) {
-        return s.approximation || s.key.startsWith("ci.") || s == Speed.DYNAMIC_LIGHTS || s == Speed.LOOK ? GATED_ROUNDS : ROUNDS;
+        if (s == Speed.SHADER) return SHADER_ROUNDS;
+        return s.approximation || s.key.startsWith("ci.") || s == Speed.DYNAMIC_LIGHTS || s == Speed.LOOK || s == Speed.SHADER_REFLECTIONS ? GATED_ROUNDS : ROUNDS;
     }
 
     private static final class Window {
@@ -411,6 +417,8 @@ final class SpeedBench {
         out.addProperty("abSeconds", AB_SECONDS);
         var caps = QuicksilverClient.capabilities();
         out.addProperty("capabilities", caps == null ? "not probed" : caps.describe());
+        // which machine (CI's runners differ: the same code's Fancy cost read 1.47 on one and 1.66 on another)
+        out.addProperty("cpu", com.meakaandre.quicksilver.probe.Machine.cpuName());
         out.add("settings", Speed.json());
         JsonObject hooks = new JsonObject();
         com.meakaandre.quicksilver.mixin.speed.SpeedMixins.RESULT.forEach(hooks::addProperty);

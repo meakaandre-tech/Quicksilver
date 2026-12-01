@@ -451,13 +451,23 @@ public final class ShaderLook {
             buildPipelines(colour);
             var nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
             // Fancy: the shadows first (the water and its reflections over them)
-            if (shadows()) ShadowMap.draw(device, enc, main, colour, ubo, reversed, zeroToOne, shadowLight, shadowStrength, frameCamX, frameCamY, frameCamZ);
+            // main fix (2026-12-01): each pass a stage of the speed bench's profile (Fancy's cost by pass)
+            if (shadows()) {
+                com.meakaandre.quicksilver.bench.StageProfile.push("look.shadows");
+                ShadowMap.draw(device, enc, main, colour, ubo, reversed, zeroToOne, shadowLight, shadowStrength, frameCamX, frameCamY, frameCamZ);
+                com.meakaandre.quicksilver.bench.StageProfile.pop("look.shadows");
+            }
             if (water() && waterPipes != null) {
                 boolean refl = reflections();
                 int r = refl ? 1 : 0;
                 // compiled before the pass opens (no pipeline may compile inside a pass)
                 CompiledRenderPipeline plainPipe = compiled(waterPipes[2 + r]), instancedPipe = compiled(waterPipes[r]);
-                if (refl) copyFrame(device, enc, main, colour);
+                if (refl) {
+                    com.meakaandre.quicksilver.bench.StageProfile.push("look.frame-copy");
+                    copyFrame(device, enc, main, colour);
+                    com.meakaandre.quicksilver.bench.StageProfile.pop("look.frame-copy");
+                }
+                com.meakaandre.quicksilver.bench.StageProfile.push("look.water");
                 try (RenderPass pass = enc.createRenderPass(() -> "Quicksilver shader look: water", main.getColorTextureView(), Optional.empty(),
                     refl ? null : main.getDepthTextureView(), OptionalDouble.empty())) {
                     pass.setUniform("QsLook", ubo);
@@ -466,10 +476,17 @@ public final class ShaderLook {
                     if (refl) pass.setUniform("Sampler0", copyView, nearest);
                     if (com.meakaandre.quicksilver.terrain.TerrainHooks.drawTranslucentAgain(pass, plainPipe, instancedPipe)) waterFrames++;
                 }
+                com.meakaandre.quicksilver.bench.StageProfile.pop("look.water");
             }
+            com.meakaandre.quicksilver.bench.StageProfile.push("look.sky-rays");
             ScreenPasses.afterWater(device, enc, main, colour, ubo, reversed, zeroToOne);
+            com.meakaandre.quicksilver.bench.StageProfile.pop("look.sky-rays");
             // light glow (the Lighting section's), over everything the look drew
-            if (LightGlow.on()) LightGlow.draw(device, enc, main, colour, ubo, reversed, zeroToOne);
+            if (LightGlow.on()) {
+                com.meakaandre.quicksilver.bench.StageProfile.push("look.glow");
+                LightGlow.draw(device, enc, main, colour, ubo, reversed, zeroToOne);
+                com.meakaandre.quicksilver.bench.StageProfile.pop("look.glow");
+            }
             windowFrames++;
             windowNanos += System.nanoTime() - t0;
         } catch (Throwable t) {
@@ -477,15 +494,38 @@ public final class ShaderLook {
         }
     }
 
+    /**
+     * Main fix (2026-12-01): the frame is copied with the device's own texture copy (a memory copy; on the software
+     * rasteriser CI's old-GPU profile uses, far cheaper than drawing it with a shader over the whole screen); where that
+     * copy isn't allowed (the frame's texture not made for copying), the shader copy as before, for the session.
+     */
+    private static boolean copyByShader, copyLogged;
+
     private static void copyFrame(GpuDevice device, CommandEncoder enc, RenderTarget main, GpuFormat colour) {
         if (copy == null || copyW != main.width || copyH != main.height) {
             if (copyView != null) copyView.close();
             if (copy != null) copy.close();
-            copy = device.createTexture(() -> "Quicksilver shader look: frame copy", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING,
+            copy = device.createTexture(() -> "Quicksilver shader look: frame copy",
+                GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST,
                 colour, main.width, main.height, 1, 1);
             copyView = device.createTextureView(copy);
             copyW = main.width;
             copyH = main.height;
+        }
+        if (!copyByShader) {
+            try {
+                GpuTexture src = main.getColorTextureView().texture();
+                if ((src.usage() & GpuTexture.USAGE_COPY_SRC) == 0) throw new IllegalStateException("the frame can't be copied (usage " + src.usage() + ")");
+                enc.copyTextureToTexture(src, copy, 0, 0, 0, 0, 0, main.width, main.height);
+                if (!copyLogged) {
+                    copyLogged = true;
+                    QuicksilverClient.LOG.info("Quicksilver shader look: the frame copy for reflections is a texture copy");
+                }
+                return;
+            } catch (RuntimeException e) {
+                copyByShader = true;
+                QuicksilverClient.LOG.info("Quicksilver shader look: the frame copy is drawn with a shader ({})", e.toString());
+            }
         }
         ScreenPasses.blit(enc, main.getColorTextureView(), copyView, colour);
     }

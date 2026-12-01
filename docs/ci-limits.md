@@ -3,6 +3,15 @@
 Set in package 0, when Quicksilver draws nothing of its own: every difference between two runs is noise. Frozen when
 package 0 merges; from then on a limit is never raised and a baseline only goes down after a real improvement.
 
+## Main fix after package 14 (2026-12-01, branch `fix-main-fancy`)
+
+**Speed gates:** unchanged limits. `option.shader` (Fast and Fancy) is measured over 7 rounds, `option.shader-reflections`
+over 5 (the trimmed geometric mean of the rounds' own ratios, as every gated switch). Main's 1.656 came from three tight
+rounds on a slow runner; eight runners read Fancy 1.42-1.54 before the fix and 1.37-1.43 after (old-GPU), so the gate's
+margin is about 0.17 now (docs/progress.md, "Main fix after package 14"). Every speed JSON names its runner's CPU.
+
+**lights.all_fast** stays at 0.001%: its flake was the entity atlas's order-dependent layout (fixed, not loosened).
+
 ## Package 14: shader look (2026-11-30, branch `package-14`)
 
 **Shader shots** (`ci/shader-limits.json`, `ci/references/core/<shot>.png` and `.vulkan.png`), limit by the rule (twice
