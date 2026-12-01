@@ -73,6 +73,23 @@ public final class QuicksilverClient implements ClientModInitializer {
                         }))));
             }
         });
+        // main fix 2 (2026-12-01): CI's Quicksilver runs log every change of an armor stand's client-side pose (lights.all_fast
+        // flaked twice on the stand's outline only: is its rotation or position changing after it was summoned?)
+        if (Boolean.getBoolean("quicksilver.debug.logUploadQueue")) {
+            java.util.Map<Integer, String> seen = new java.util.HashMap<>();
+            ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+                if (mc.level == null) {
+                    seen.clear();
+                    return;
+                }
+                for (net.minecraft.world.entity.Entity e : mc.level.entitiesForRendering()) {
+                    if (!e.getClass().getSimpleName().equals("ArmorStand") || !(e instanceof net.minecraft.world.entity.LivingEntity le)) continue;
+                    String st = String.format(java.util.Locale.ROOT, "yRot %.5f yRotO %.5f body %.5f bodyO %.5f head %.5f pos %.6f %.6f %.6f old %.6f %.6f %.6f",
+                        e.getYRot(), e.yRotO, le.yBodyRot, le.yBodyRotO, e.getYHeadRot(), e.getX(), e.getY(), e.getZ(), e.xo, e.yo, e.zo);
+                    if (!st.equals(seen.put(e.getId(), st))) LOG.info("QUICKSILVER CI ARMOR STAND {} {}", e.getId(), st);
+                }
+            });
+        }
         // package 12: far terrain (off by default) and its command (/quicksilver far status | probe <x> <z>)
         com.meakaandre.quicksilver.far.FarTerrain.init();
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, context) -> {

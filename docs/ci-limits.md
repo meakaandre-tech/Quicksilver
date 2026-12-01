@@ -10,7 +10,16 @@ over 5 (the trimmed geometric mean of the rounds' own ratios, as every gated swi
 rounds on a slow runner; eight runners read Fancy 1.42-1.54 before the fix and 1.37-1.43 after (old-GPU), so the gate's
 margin is about 0.17 now (docs/progress.md, "Main fix after package 14"). Every speed JSON names its runner's CPU.
 
-**lights.all_fast** stays at 0.001%: its flake was the entity atlas's order-dependent layout (fixed, not loosened).
+**`spawn.ocean_noon_fast` 0.8255 to 1.674 by the rule** (twice the largest sample; vanilla's noise): full run
+46666253626 read 0.8369% on old-GPU (Vulkan 0.7462, full 0.3005). The pixels are the kelp and seagrass under the water
+and the far plants (vanilla's animated, growing water plants); the same run's `ocean_noon_off` (no look drawn) differs from
+its reference on the same pixels (0.7768% old-GPU, 5,409 of the Fast shot's 7,713 pixels shared). Samples now 0.1982,
+0.1508, 0.4127, 0.1101, 0.1577, 0.8369.
+
+**lights.all_fast** stays at 0.001%. Its flake was the armor stand's angle: vanilla sends a new entity's angle in 256
+steps (149.0625 for 150) and the exact one with its periodic sync 60 s later, about when this shot is taken. The scene now
+teleports the stand to its exact angle after summoning it; the reference was taken again in that pose (quick run
+46658868361, old-GPU; the two-phase and Vulkan shots are identical). Every other shot of the stand already had it.
 
 ## Package 14: shader look (2026-11-30, branch `package-14`)
 

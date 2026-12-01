@@ -80,6 +80,10 @@ flakes): squash-merged into main 2026-11-30 (branch full run 46267429479 green, 
 **Main fix after package 14** (2026-12-01, branch `fix-main-fancy`): main's Fancy speed gate and lights.all_fast flake;
 see "Main fix after package 14" below, "Decisions for Andre" there.
 
+**Main fix after package 14** (2026-12-01): main's Fancy speed gate (squash `6ed277f`, branch full run 46625467135
+green) and lights.all_fast's flake (main's run 46637156105 failed it again; fixed on branch `fix-main-stand`: the armor
+stand's angle); see "Main fix after package 14" below, "Decisions for Andre" there.
+
 **Still to do, in order:** R2 (laptop bench,
 `docs/laptop-bench.md`, "R2"; its low-end instance keeps its two lines, which the file now reads as `preset=custom`, and
 `preset=low-end` turns on more; add pixel art against Normal), R (release: laptop bench, then Modrinth).
@@ -121,14 +125,29 @@ as a fallback when the frame can't be copied). Tried and dropped (no measurable 
 reflection march in clip space, no march where it can't move a pixel by 6/255, testing every second step. The water
 shader is unchanged, so the picture is the same.
 
-**lights.all_fast.** The entity atlas packed textures into its pages in the order they first appeared, and that order
-differs between sessions (one full run's four lights benches had 3, 5 or 6 textures in it, with different bytes); a
-texture's place changes how its UVs round at texel edges, so a cutout edge of the armor stand could flip a pixel
-against the floor behind it. Now a texture's place comes from its identity only: fixed square cells per size class (up
-to 64, 128 and 256 texels; 49, 9 and 1 to a page), a home cell from a fixed hash of its name and address modes, and the
-cells kept in order (Amble and Knuth's ordered linear probing: a texture that sorts before an occupant takes its cell),
-so the layout depends only on which textures are in, never on their order. The bench JSON lists every slot
-(`entityAtlas.slots`) and counts moves. The limit stays 0.001%.
+**lights.all_fast.** First taken for the entity atlas: it packed textures into its pages in the order they first
+appeared, which differs between sessions (one full run's four lights benches had 3, 5 or 6 textures, in different
+orders), and a texture's place changes how its UVs round at texel edges. Now a texture's place comes from its identity
+only: fixed square cells per size class (up to 64, 128 and 256 texels; 49, 9 and 1 to a page), a home cell from a fixed
+hash of its name and address modes, kept in order by Amble and Knuth's ordered linear probing, so the layout depends only
+on which textures are in (the bench JSON lists every slot, `entityAtlas.slots`; the armor stand sat at the same place in
+all four sessions). That made the atlas deterministic but was **not** the flake: main's run on the merge (46637156105)
+failed `lights.all_fast` again (0.0027%, old-GPU two-phase), on the stand's outline only (its corners against the lit
+floor), the whole stand a fraction of a pixel turned. A CI-only log of every armor stand's client-side pose
+(`QUICKSILVER CI ARMOR STAND`, Quicksilver runs) showed the cause, vanilla's own networking: the client gets the stand at
+149.0625 degrees (the spawn packet's one-byte angle) and, 60 s later, at the exact 150 from the server's periodic position
+sync (lerped over three ticks); `lights.all_fast`, the first light shot, is taken about then, so its outline caught either
+pose (quick run 46653351122: shots at 13:14:55-13:15:15, the sync at 13:15:22-28). Fixed at the source in the scene: the
+stand is teleported to its exact angle right after it is summoned (`tp ... 150 0`: a teleport sends the exact angle), so
+every shot sees 150. Every other shot of the stand was already at 150 and still matches; `lights.all_fast`'s reference
+was the 149.0625 pose (0.0035% off in every profile with the fix, quick run 46658868361) and was taken again from that
+run's old-GPU shot (identical in the two-phase and Vulkan runs). Its limit stays 0.001%.
+
+**Full run 46666253626** (branch `fix-main-stand`): every lights shot within its limit in all four profiles. Its other
+failures: two client jobs (vanilla-old 2, measure-vk 1) never started their game (the runner's apt install failed:
+`import: command not found`), re-run with GitHub's job re-run; and `spawn.ocean_noon_fast` at 0.8369% against 0.8255%,
+vanilla's kelp and seagrass (the Off shot differs on the same pixels), re-collected by the rule to 1.674
+(docs/ci-limits.md).
 
 **Run time.** Speed job 4 (the water scene) takes about 20 minutes with the extra rounds and the profile (16 before),
 inside the longest jobs' 21.
@@ -136,9 +155,13 @@ inside the longest jobs' 21.
 **Decisions for Andre** (each the safest that can be undone; how to switch is in each line)
 1. **The Fancy gate stays at 1.60**, measured over 7 rounds; reflections made cheaper by a texture copy (no picture
    change). Alternative: also cheaper shadows (the largest part, 7-9 ms). Switch: `SpeedBench.rounds`, `ShaderLook.copyFrame`.
-2. **Entity atlas slots by identity** (fixed cells, ordered probing; size classes on their own pages, so a 128-texel mob
+2. **Entity atlas slots by identity** (deterministic, though not this flake's cause; fixed cells, ordered probing; size classes on their own pages, so a 128-texel mob
    texture no longer shares a page with 64-texel ones: one more draw where both are on screen). Alternative: the old
    shelves (fewer pages, order-dependent). Switch: `EntityAtlas.place`, `CLASS_MAX`.
+4. **The stand's exact angle by a teleport in the scene's setup** (vanilla sends a spawn's angle in 256 steps, the
+   periodic sync exactly); `lights.all_fast`'s reference taken again in the exact pose; the pose log kept in CI's
+   Quicksilver runs. Alternative: summon at a byte-exact angle (149.0625; every other stand shot would change instead).
+   Switch: the lights scene's setup in `core.json`, `QuicksilverClient` (the log).
 3. **`[speed-probe]` kept** for later speed questions (four runner copies of one speed job, nothing else runs; never a
    pre-merge run). Switch: the mode job in `.github/workflows/build.yml`.
 
