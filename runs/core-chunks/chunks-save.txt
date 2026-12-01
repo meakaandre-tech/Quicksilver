@@ -1,0 +1,246 @@
+chunk scenes suite=core rounds=24 (this group: 1-999, verify 1)
+86f16178a3cecc887a85a4cfe9a79d92fa7341d8f39b5951a4d6ad800ab657a6  core/fabric-api.jar
+pack lock: set core matches ci/pack-lock.txt
+fabric server 26.3, loader 0.19.5, fabric api 0.161.0+26.3 in /home/runner/work/Quicksilver/Quicksilver/srv
+4
+model name	: AMD EPYC 9V45 96-Core Processor
+openjdk version "25.0.5.1" 2026-11-17 LTS
+== generating the saved terrain (ci/server/chunks-area-core.txt)
+-rw-r--r-- 1 runner runner 83599360 Dec  1 19:47 chunks-base.tar
+/home/runner/work/Quicksilver/Quicksilver/srv/chunksbase: 10074 stored chunks in 3 stores, 0 differ from the base
+CI SIG ChunkMap.save(net.minecraft.world.level.chunk.ChunkAccess) -> boolean [private]
+CI SIG ChunkMap.processUnloads(java.util.function.BooleanSupplier) -> void [private]
+CI SIG ChunkMap.markPosition(net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.status.ChunkType) -> byte [private]
+CI SIG ChunkMap.saveChunkIfNeeded(net.minecraft.server.level.ChunkHolder, long) -> boolean [private]
+CI SIG ChunkMap.scheduleUnload(long, net.minecraft.server.level.ChunkHolder) -> void [private]
+CI SIG ChunkMap.saveChunksEagerly(java.util.function.BooleanSupplier) -> void [private]
+CI SIG ChunkMap.scheduleChunkLoad(net.minecraft.world.level.ChunkPos) -> java.util.concurrent.CompletableFuture [private]
+CI SIG ChunkMap.readChunk(net.minecraft.world.level.ChunkPos) -> java.util.concurrent.CompletableFuture [private]
+CI SIG ChunkMap.saveAllChunks(boolean) -> void [protected]
+CI SIG SerializableChunkData record: net.minecraft.world.level.chunk.PalettedContainerFactory containerFactory; net.minecraft.world.level.ChunkPos chunkPos; int minSectionY; long lastUpdateTime; long inhabitedTime; net.minecraft.world.level.chunk.status.ChunkStatus chunkStatus; net.minecraft.world.level.levelgen.blending.BlendingData$Packed blendingData; net.minecraft.world.level.levelgen.BelowZeroRetrogen belowZeroRetrogen; net.minecraft.world.level.chunk.UpgradeData upgradeData; java.util.Map<net.minecraft.world.level.levelgen.Heightmap$Types, long[]> heightmaps; net.minecraft.world.level.chunk.ChunkAccess$PackedTicks packedTicks; it.unimi.dsi.fastutil.shorts.ShortList[] postProcessingSections; boolean lightCorrect; java.util.List<net.minecraft.world.level.chunk.storage.SerializableChunkData$SectionData> sectionData; java.util.List<net.minecraft.nbt.CompoundTag> entities; java.util.List<net.minecraft.nbt.CompoundTag> blockEntities; net.minecraft.nbt.CompoundTag structureData; 
+CI SIG SerializableChunkData.copyOf(net.minecraft.server.level.ServerLevel, net.minecraft.world.level.chunk.ChunkAccess) -> net.minecraft.world.level.chunk.storage.SerializableChunkData [public static]
+CI SIG SerializableChunkData.write() -> net.minecraft.nbt.CompoundTag [public]
+CI SIG SerializableChunkData.parse(net.minecraft.world.level.LevelHeightAccessor, net.minecraft.world.level.chunk.PalettedContainerFactory, net.minecraft.nbt.CompoundTag) -> net.minecraft.world.level.chunk.storage.SerializableChunkData [public static]
+CI SIG SerializableChunkData.read(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.ai.village.poi.PoiManager, net.minecraft.world.level.chunk.storage.RegionStorageInfo, net.minecraft.world.level.ChunkPos) -> net.minecraft.world.level.chunk.ProtoChunk [public]
+CI SIG SerializableChunkData.unpackStructureStart(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext, net.minecraft.nbt.CompoundTag, long) -> java.util.Map [private static]
+CI SIG SerializableChunkData.packStructureData(net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext, net.minecraft.world.level.ChunkPos, java.util.Map, java.util.Map) -> net.minecraft.nbt.CompoundTag [private static]
+CI SIG SerializableChunkData.saveTicks(net.minecraft.nbt.CompoundTag, net.minecraft.world.level.chunk.ChunkAccess$PackedTicks) -> void [private static]
+CI SIG IOWorker.store(net.minecraft.world.level.ChunkPos, java.util.function.Supplier) -> java.util.concurrent.CompletableFuture [public]
+CI SIG IOWorker.store(net.minecraft.world.level.ChunkPos, net.minecraft.nbt.CompoundTag) -> java.util.concurrent.CompletableFuture [public]
+CI SIG IOWorker.runStore(net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.storage.IOWorker$PendingStore) -> void [private]
+CI SIG IOWorker.storePendingChunk() -> void [private]
+CI SIG IOWorker.submitTask(java.util.function.Supplier) -> java.util.concurrent.CompletableFuture [private]
+CI SIG IOWorker.tellStorePending() -> void [private]
+CI SIG IOWorker.loadAsync(net.minecraft.world.level.ChunkPos) -> java.util.concurrent.CompletableFuture [public]
+CI SIG IOWorker.synchronize(boolean) -> java.util.concurrent.CompletableFuture [public]
+CI SIG net.minecraft.world.level.chunk.storage.ChunkStorage: java.lang.ClassNotFoundException: net.minecraft.world.level.chunk.storage.ChunkStorage
+CI SIG RegionFile.flush() -> void [public]
+CI SIG RegionFile.write(net.minecraft.world.level.ChunkPos, java.nio.ByteBuffer) -> void [protected synchronized]
+CI SIG RegionFile.close() -> void [public]
+CI SIG RegionFile.getChunkDataInputStream(net.minecraft.world.level.ChunkPos) -> java.io.DataInputStream [public synchronized]
+CI SIG RegionFile.getChunkDataOutputStream(net.minecraft.world.level.ChunkPos) -> java.io.DataOutputStream [public]
+CI SIG RegionFile.<init>(net.minecraft.world.level.chunk.storage.RegionStorageInfo, java.nio.file.Path, java.nio.file.Path, boolean) [public]
+CI SIG RegionFile.<init>(net.minecraft.world.level.chunk.storage.RegionStorageInfo, java.nio.file.Path, java.nio.file.Path, net.minecraft.world.level.chunk.storage.RegionFileVersion, boolean) [public]
+CI SIG RegionFileStorage.flush() -> void [public]
+CI SIG RegionFileStorage.write(net.minecraft.world.level.ChunkPos, net.minecraft.nbt.CompoundTag) -> void [public]
+CI SIG RegionFileStorage.read(net.minecraft.world.level.ChunkPos) -> net.minecraft.nbt.CompoundTag [public]
+CI SIG RegionFileStorage.getRegionFile(net.minecraft.world.level.ChunkPos, boolean) -> net.minecraft.world.level.chunk.storage.RegionFile [private]
+CI SIG RegionFileStorage.<init>(net.minecraft.world.level.chunk.storage.RegionStorageInfo, java.nio.file.Path, boolean) [public]
+CI SIG RegionFileVersion.wrap(java.io.InputStream) -> java.io.InputStream [public]
+CI SIG RegionFileVersion.wrap(java.io.OutputStream) -> java.io.OutputStream [public]
+CI SIG RegionFileVersion.getSelected() -> net.minecraft.world.level.chunk.storage.RegionFileVersion [public static]
+CI SIG RegionFileVersion.<init>(int, java.lang.String, net.minecraft.world.level.chunk.storage.RegionFileVersion$StreamWrapper, net.minecraft.world.level.chunk.storage.RegionFileVersion$StreamWrapper) [private]
+CI SIG MinecraftServer.autoSave() -> void [private]
+CI SIG MinecraftServer.saveEverything(boolean, boolean, boolean) -> boolean [public]
+CI SIG MinecraftServer.saveAllChunks(boolean, boolean, boolean) -> boolean [public]
+CI SIG MinecraftServer.computeNextAutosaveInterval() -> int [private]
+CI SIG ServerLevel.save(net.minecraft.util.ProgressListener, boolean, boolean) -> void [public]
+CI SIG ServerLevel.saveLevelData(boolean) -> void [private]
+CI SIG LevelChunkSection.copy() -> net.minecraft.world.level.chunk.LevelChunkSection [public]
+CI SIG LevelChunkSection.<init>(net.minecraft.world.level.chunk.PalettedContainerFactory) [public]
+CI SIG LevelChunkSection.<init>(net.minecraft.world.level.chunk.PalettedContainer, net.minecraft.world.level.chunk.PalettedContainerRO) [public]
+CI SIG LevelChunkSection.<init>(net.minecraft.world.level.chunk.LevelChunkSection) [private]
+CI SIG PalettedContainer.copy() -> net.minecraft.world.level.chunk.PalettedContainer [public]
+CI SIG PalettedContainer.codecRW(com.mojang.serialization.Codec, net.minecraft.world.level.chunk.Strategy, java.lang.Object) -> com.mojang.serialization.Codec [public static]
+CI SIG PalettedContainer.pack(net.minecraft.world.level.chunk.Strategy) -> net.minecraft.world.level.chunk.PalettedContainerRO$PackedData [public]
+CI SIG PalettedContainer.unpack(net.minecraft.world.level.chunk.Strategy, net.minecraft.world.level.chunk.PalettedContainerRO$PackedData) -> com.mojang.serialization.DataResult [public static]
+CI SIG PalettedContainer.<init>(java.lang.Object, net.minecraft.world.level.chunk.Strategy) [public]
+CI SIG PalettedContainer.<init>(net.minecraft.world.level.chunk.Strategy, net.minecraft.world.level.chunk.Configuration, net.minecraft.util.BitStorage, net.minecraft.world.level.chunk.Palette) [private]
+CI SIG PalettedContainer.<init>(net.minecraft.world.level.chunk.PalettedContainer) [private]
+CI SIG DataLayer.copy() -> net.minecraft.world.level.chunk.DataLayer [public]
+CI SIG DataLayer.isEmpty() -> boolean [public]
+CI SIG DataLayer.<init>([B) [public]
+CI SIG DataLayer.<init>(int) [public]
+CI SIG DataLayer.<init>() [public]
+CI SIG LevelChunk.runPostLoad() -> void [public]
+CI SIG LevelChunk.postProcessGeneration(net.minecraft.server.level.ServerLevel) -> void [public]
+CI SIG LevelChunk.registerAllBlockEntitiesAfterLevelLoad() -> void [public]
+CI SIG LevelChunk.getBlockEntityNbtForSaving(net.minecraft.core.BlockPos, net.minecraft.core.HolderLookup$Provider) -> net.minecraft.nbt.CompoundTag [public]
+CI SIG LevelChunk.<init>(net.minecraft.server.level.ServerLevel, net.minecraft.world.level.chunk.ProtoChunk, net.minecraft.world.level.chunk.LevelChunk$PostLoadProcessor) [public]
+CI SIG LevelChunk.<init>(net.minecraft.world.level.Level, net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.UpgradeData, net.minecraft.world.ticks.LevelChunkTicks, net.minecraft.world.ticks.LevelChunkTicks, long, [Lnet.minecraft.world.level.chunk.LevelChunkSection;, net.minecraft.world.level.chunk.LevelChunk$PostLoadProcessor, net.minecraft.world.level.levelgen.blending.BlendingData) [public]
+CI SIG LevelChunk.<init>(net.minecraft.world.level.Level, net.minecraft.world.level.ChunkPos) [public]
+CI SIG ChunkAccess.markUnsaved() -> void [public]
+CI SIG ChunkAccess.getAllStarts() -> java.util.Map [public]
+CI SIG ChunkAccess.tryMarkSaved() -> boolean [public]
+CI SIG ChunkAccess.isUnsaved() -> boolean [public]
+CI SIG ChunkAccess.getPostProcessing() -> [Lit.unimi.dsi.fastutil.shorts.ShortList; [public]
+CI SIG ChunkAccess.getBlockEntityNbtForSaving(net.minecraft.core.BlockPos, net.minecraft.core.HolderLookup$Provider) -> net.minecraft.nbt.CompoundTag [public abstract]
+CI SIG ChunkAccess.getTicksForSerialization(long) -> net.minecraft.world.level.chunk.ChunkAccess$PackedTicks [public abstract]
+CI SIG SectionStorage.flush(net.minecraft.world.level.ChunkPos) -> void [public]
+CI SIG SectionStorage.tick(java.util.function.BooleanSupplier) -> void [protected]
+CI SIG SectionStorage.flushAll() -> void [public]
+CI SIG EntityStorage.flush(boolean) -> void [public]
+CI SIG EntityStorage.loadEntities(net.minecraft.world.level.ChunkPos) -> java.util.concurrent.CompletableFuture [public]
+CI SIG EntityStorage.storeEntities(net.minecraft.world.level.entity.ChunkEntities) -> void [public]
+CI SIG PersistentEntitySectionManager.storeChunkSections(long, java.util.function.Consumer) -> boolean [private]
+CI SIG PersistentEntitySectionManager.saveAll() -> void [public]
+CI SIG PersistentEntitySectionManager.autoSave() -> void [public]
+CI SIG DistanceManager.runAllUpdates(net.minecraft.server.level.ChunkMap) -> boolean [public]
+== scene save (chunks-save-core.txt, 7000 ticks, sprint, 7 rounds)
+save vanilla1: mspt avg/p99/max 0.577 1.414 2528.199 over 50 ms 12 autosaves [5748] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2972} 
+  (33 s)
+/tmp/sout/core-chunks/save/vanilla1/rec.jfr: server thread {'between java': 12, 'tick java': 426, 'tick native': 28}; load 0.000, save 0.026 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save quicksilver1: mspt avg/p99/max 0.575 0.954 2911.005 over 50 ms 5 autosaves [5747] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2796} 
+  (32 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver1/rec.jfr: server thread {'tick java': 332, 'tick native': 15, 'between java': 2}; load 0.000, save 0.020 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save quicksilver2: mspt avg/p99/max 0.564 0.829 2753.052 over 50 ms 6 autosaves [5748] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2659} 
+  (33 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver2/rec.jfr: server thread {'tick java': 341, 'between java': 6, 'tick native': 18}; load 0.001, save 0.021 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save vanilla2: mspt avg/p99/max 0.58 0.867 2904.985 over 50 ms 7 autosaves [5745] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2890} 
+  (32 s)
+/tmp/sout/core-chunks/save/vanilla2/rec.jfr: server thread {'between java': 11, 'tick java': 350, 'between native': 2, 'tick native': 13}; load 0.001, save 0.027 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save vanilla3: mspt avg/p99/max 0.585 0.892 2936.128 over 50 ms 7 autosaves [5745] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2804} 
+  (33 s)
+/tmp/sout/core-chunks/save/vanilla3/rec.jfr: server thread {'tick java': 398, 'tick native': 18, 'between native': 2, 'between java': 9}; load 0.000, save 0.032 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save quicksilver3: mspt avg/p99/max 0.51 0.618 2531.029 over 50 ms 5 autosaves [5748] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2478} 
+  (32 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver3/rec.jfr: server thread {'tick java': 306, 'tick native': 16, 'between java': 4}; load 0.000, save 0.023 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save quicksilver4: mspt avg/p99/max 0.579 1.12 2911.634 over 50 ms 5 autosaves [5744] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2889} 
+  (34 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver4/rec.jfr: server thread {'tick java': 276, 'tick native': 13, 'between java': 4}; load 0.001, save 0.015 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save vanilla4: mspt avg/p99/max 0.54 1.092 2534.298 over 50 ms 9 autosaves [5749] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2746} 
+  (32 s)
+/tmp/sout/core-chunks/save/vanilla4/rec.jfr: server thread {'tick java': 325, 'tick native': 22, 'between java': 8}; load 0.000, save 0.023 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save vanilla5: mspt avg/p99/max 0.554 1.267 2460.522 over 50 ms 7 autosaves [5749] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 3162} 
+  (32 s)
+/tmp/sout/core-chunks/save/vanilla5/rec.jfr: server thread {'tick java': 452, 'tick native': 17, 'between java': 14}; load 0.001, save 0.034 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save quicksilver5: mspt avg/p99/max 0.569 1.959 2632.701 over 50 ms 6 autosaves [5747] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 3302} 
+  (32 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver5/rec.jfr: server thread {'tick native': 10, 'tick java': 377, 'between java': 10}; load 0.001, save 0.021 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save quicksilver6: mspt avg/p99/max 0.517 1.098 2372.823 over 50 ms 7 autosaves [5748] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2702} 
+  (33 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver6/rec.jfr: server thread {'tick java': 408, 'between java': 10, 'tick native': 15}; load 0.001, save 0.032 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+save vanilla6: mspt avg/p99/max 0.505 0.853 2343.25 over 50 ms 7 autosaves [5747] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2932} 
+  (31 s)
+/tmp/sout/core-chunks/save/vanilla6/rec.jfr: server thread {'tick native': 15, 'tick java': 366, 'between java': 8}; load 0.000, save 0.027 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save vanilla7: mspt avg/p99/max 0.635 1.237 3123.705 over 50 ms 7 autosaves [5750] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2658} 
+  (33 s)
+/tmp/sout/core-chunks/save/vanilla7/rec.jfr: server thread {'tick java': 408, 'between java': 8, 'tick native': 15}; load 0.000, save 0.031 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save quicksilver7: mspt avg/p99/max 0.603 0.785 2981.276 over 50 ms 6 autosaves [5745] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 2916} 
+  (34 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/save/quicksilver7/rec.jfr: server thread {'tick java': 465, 'between native': 1, 'tick native': 16, 'between java': 9}; load 0.001, save 0.033 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+save quicksilver-verify: mspt avg/p99/max 0.514 0.813 2359.668 over 50 ms 8 autosaves [5751] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 14375, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 3157} 
+  (31 s)
+  Quicksilver chunks: cow-sections=on, verify=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+== scene churn (chunks-churn-core.txt, 600 ticks, sprint, 3 rounds)
+churn vanilla1: mspt avg/p99/max 15.626 182.427 2017.406 over 50 ms 33 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 13752} 
+  (44 s)
+/tmp/sout/core-chunks/churn/vanilla1/rec.jfr: server thread {'between java': 27, 'tick java': 1357, 'tick native': 163}; load 0.050, save 1.432 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn quicksilver1: mspt avg/p99/max 15.089 164.826 1703.589 over 50 ms 33 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 14829} 
+  (41 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/churn/quicksilver1/rec.jfr: server thread {'tick java': 1346, 'tick native': 238, 'between java': 31}; load 0.032, save 1.465 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn quicksilver2: mspt avg/p99/max 15.591 186.208 2162.908 over 50 ms 33 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 14202} 
+  (43 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/churn/quicksilver2/rec.jfr: server thread {'tick java': 1220, 'between java': 31, 'tick native': 218}; load 0.063, save 1.205 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn vanilla2: mspt avg/p99/max 15.721 231.653 2018.229 over 50 ms 31 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 13996} 
+  (42 s)
+/tmp/sout/core-chunks/churn/vanilla2/rec.jfr: server thread {'tick java': 1288, 'tick native': 188, 'between java': 26}; load 0.043, save 1.368 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn vanilla3: mspt avg/p99/max 16.331 210.061 2283.795 over 50 ms 33 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 14096} 
+  (41 s)
+/tmp/sout/core-chunks/churn/vanilla3/rec.jfr: server thread {'tick java': 1383, 'tick native': 224, 'between java': 29}; load 0.053, save 1.402 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn quicksilver3: mspt avg/p99/max 14.716 179.948 1792.607 over 50 ms 29 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 13926} 
+  (41 s)
+  Quicksilver chunks: cow-sections=on
+/tmp/sout/core-chunks/churn/quicksilver3/rec.jfr: server thread {'tick java': 1216, 'tick native': 170, 'between java': 16}; load 0.058, save 1.145 ms per tick (in the tick and between)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+churn quicksilver-verify: mspt avg/p99/max 13.814 150.848 1352.117 over 50 ms 34 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 8, 'moves': 0, 'dirtied': 0, 'churned': 44756, 'churnSkipped': 12748, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 289, 'writesRecorded': 14203} 
+  (39 s)
+  Quicksilver chunks: cow-sections=on, verify=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10075 stored chunks in 3 stores, 358 differ from the base
+== scene kill (chunks-kill-core.txt, 200 ticks, sprint, 2 rounds)
+  killed 1 (1 = after the save had finished)
+kill vanilla-complete1: no result
+  (25 s)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+  killed 0 (1 = after the save had finished)
+kill vanilla-killed1: no result
+  (23 s)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10074 stored chunks in 3 stores, 540 differ from the base
+kill vanilla-reload1: mspt avg/p99/max 2.132 20.105 20.105 over 50 ms 0 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 0, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 0} 
+  (25 s)
+  killed 1 (1 = after the save had finished)
+kill quicksilver-complete1: no result
+  (24 s)
+  Quicksilver chunks: cow-sections=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 629 differ from the base
+  killed 0 (1 = after the save had finished)
+kill quicksilver-killed1: no result
+  (23 s)
+  Quicksilver chunks: cow-sections=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10074 stored chunks in 3 stores, 543 differ from the base
+kill quicksilver-reload1: mspt avg/p99/max 2.451 19.425 19.425 over 50 ms 0 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 0, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 0} 
+  (24 s)
+  Quicksilver chunks: cow-sections=on
+  killed 1 (1 = after the save had finished)
+kill quicksilver-complete2: no result
+  (24 s)
+  Quicksilver chunks: cow-sections=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+  killed 0 (1 = after the save had finished)
+kill quicksilver-killed2: no result
+  (23 s)
+  Quicksilver chunks: cow-sections=on
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10074 stored chunks in 3 stores, 542 differ from the base
+kill quicksilver-reload2: mspt avg/p99/max 2.19 22.024 22.024 over 50 ms 0 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 0, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 0} 
+  (25 s)
+  Quicksilver chunks: cow-sections=on
+  killed 1 (1 = after the save had finished)
+kill vanilla-complete2: no result
+  (23 s)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10076 stored chunks in 3 stores, 627 differ from the base
+  killed 0 (1 = after the save had finished)
+kill vanilla-killed2: no result
+  (22 s)
+/home/runner/work/Quicksilver/Quicksilver/srv/world: 10074 stored chunks in 3 stores, 542 differ from the base
+kill vanilla-reload2: mspt avg/p99/max 2.413 22.04 22.04 over 50 ms 0 autosaves [] {'ticket': 'ticket PLAYER_LOADING', 'radius': 12, 'moves': 0, 'dirtied': 0, 'churned': 0, 'churnSkipped': 0, 'notLoadedOnLeave': 0, 'windowNotFullAtEnd': 0, 'endCentre': '0,0', 'resavedAtEnd': 625, 'writesRecorded': 0} 
+  (24 s)
+chunk scenes done

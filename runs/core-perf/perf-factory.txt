@@ -1,0 +1,46 @@
+perf suite=core
+86f16178a3cecc887a85a4cfe9a79d92fa7341d8f39b5951a4d6ad800ab657a6  core/fabric-api.jar
+pack lock: set core matches ci/pack-lock.txt
+fabric server 26.3, loader 0.19.5, fabric api 0.161.0+26.3 in /home/runner/work/Quicksilver/Quicksilver/srv
+4
+model name	: Intel(R) Xeon(R) 6975P-C
+openjdk version "25.0.5.1" 2026-11-17 LTS
+== scene factory (scripted-run-core-factory.txt, 12000 ticks sprinting, keep: world)
+factory vanilla r1: mspt avg/p50/p99 0.266 0.17 1.488 steady -  (28 s)
+factory quicksilver r1: mspt avg/p50/p99 0.249 0.149 1.417 steady -  (24 s)
+factory quicksilver r2: mspt avg/p50/p99 0.247 0.153 1.674 steady -  (23 s)
+factory vanilla r2: mspt avg/p50/p99 0.254 0.173 1.293 steady -  (23 s)
+factory vanilla r3: mspt avg/p50/p99 0.254 0.185 1.506 steady -  (23 s)
+factory quicksilver r3: mspt avg/p50/p99 0.227 0.155 1.294 steady -  (23 s)
+factory quicksilver r4: mspt avg/p50/p99 0.247 0.161 1.31 steady -  (26 s)
+factory vanilla r4: mspt avg/p50/p99 0.232 0.145 1.446 steady -  (22 s)
+factory vanilla r5: mspt avg/p50/p99 0.239 0.161 1.416 steady -  (23 s)
+factory quicksilver r5: mspt avg/p50/p99 0.244 0.152 1.517 steady -  (23 s)
+factory quicksilver r6: mspt avg/p50/p99 0.233 0.15 1.342 steady -  (23 s)
+factory vanilla r6: mspt avg/p50/p99 0.251 0.162 1.566 steady -  (23 s)
+factory vanilla r7: mspt avg/p50/p99 0.245 0.154 1.543 steady -  (23 s)
+factory quicksilver r7: mspt avg/p50/p99 0.257 0.172 1.413 steady -  (24 s)
+factory quicksilver r8: mspt avg/p50/p99 0.271 0.162 1.859 steady -  (24 s)
+/tmp/sout/core-perf/factory/quicksilver8/rec.jfr: 2523 server-thread samples while ticking
+factory vanilla r8: mspt avg/p50/p99 0.244 0.156 1.436 steady -  (26 s)
+/tmp/sout/core-perf/factory/vanilla8/rec.jfr: 2241 server-thread samples while ticking
+== scene village (scripted-run-core-village.txt, 4800 ticks sprinting, keep: world-report)
+village vanilla r1: mspt avg/p50/p99 1.068 0.668 5.926 steady -  (25 s)
+village quicksilver r1: mspt avg/p50/p99 0.827 0.515 4.637 steady -  (25 s)
+village quicksilver r2: mspt avg/p50/p99 0.934 0.627 5.352 steady -  (25 s)
+village vanilla r2: mspt avg/p50/p99 1.061 0.656 6.049 steady -  (25 s)
+village vanilla r3: mspt avg/p50/p99 1.028 0.638 5.724 steady -  (25 s)
+village quicksilver r3: mspt avg/p50/p99 0.846 0.54 4.536 steady -  (26 s)
+village quicksilver r4: mspt avg/p50/p99 0.889 0.576 4.999 steady -  (25 s)
+village vanilla r4: mspt avg/p50/p99 1.026 0.633 5.535 steady -  (26 s)
+village vanilla r5: mspt avg/p50/p99 0.966 0.667 5.324 steady -  (24 s)
+village quicksilver r5: mspt avg/p50/p99 0.926 0.615 5.425 steady -  (26 s)
+village quicksilver r6: mspt avg/p50/p99 0.85 0.581 4.864 steady -  (24 s)
+village vanilla r6: mspt avg/p50/p99 0.973 0.625 5.874 steady -  (26 s)
+village vanilla r7: mspt avg/p50/p99 1.024 0.689 5.468 steady -  (25 s)
+village quicksilver r7: mspt avg/p50/p99 0.898 0.564 5.383 steady -  (25 s)
+village quicksilver r8: mspt avg/p50/p99 0.899 0.59 5.528 steady -  (25 s)
+/tmp/sout/core-perf/village/quicksilver8/rec.jfr: 3427 server-thread samples while ticking
+village vanilla r8: mspt avg/p50/p99 1.132 0.707 6.409 steady -  (28 s)
+/tmp/sout/core-perf/village/vanilla8/rec.jfr: 4366 server-thread samples while ticking
+perf done

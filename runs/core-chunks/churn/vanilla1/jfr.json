@@ -1,0 +1,1561 @@
+{
+ "ticks": 600,
+ "windowMs": 9441,
+ "samplesOutsideWindow": 28212,
+ "samplesUntimed": 0,
+ "samples": {
+  "between java": 27,
+  "tick java": 1357,
+  "tick native": 163
+ },
+ "phases": [
+  {
+   "phase": "autosave",
+   "tickJava": 781,
+   "tickNative": 74,
+   "betweenJava": 3,
+   "betweenNative": 0,
+   "msPerTickInTick": 1.425,
+   "msPerTickAll": 1.43,
+   "allocMB": 1626.72
+  },
+  {
+   "phase": "chunk save",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0,
+   "allocMB": 0.0
+  },
+  {
+   "phase": "entity save",
+   "tickJava": 1,
+   "tickNative": 0,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0017,
+   "msPerTickAll": 0.0017,
+   "allocMB": 0.0
+  },
+  {
+   "phase": "POI save",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0,
+   "allocMB": 0.0
+  },
+  {
+   "phase": "chunk load",
+   "tickJava": 11,
+   "tickNative": 0,
+   "betweenJava": 1,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0183,
+   "msPerTickAll": 0.02,
+   "allocMB": 44.1
+  },
+  {
+   "phase": "chunk to full (promote)",
+   "tickJava": 15,
+   "tickNative": 0,
+   "betweenJava": 1,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.025,
+   "msPerTickAll": 0.0267,
+   "allocMB": 1.47
+  },
+  {
+   "phase": "entity load",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 2,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0033,
+   "allocMB": 0.0
+  },
+  {
+   "phase": "POI load",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0,
+   "allocMB": 0.0
+  },
+  {
+   "phase": "chunk unload",
+   "tickJava": 18,
+   "tickNative": 1,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0317,
+   "msPerTickAll": 0.0317,
+   "allocMB": 1.0
+  },
+  {
+   "phase": "light",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0,
+   "allocMB": 16.6
+  },
+  {
+   "phase": "chunk system (tickets, holders, tasks)",
+   "tickJava": 335,
+   "tickNative": 85,
+   "betweenJava": 6,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.7,
+   "msPerTickAll": 0.71,
+   "allocMB": 223.68
+  },
+  {
+   "phase": "tick, other",
+   "tickJava": 196,
+   "tickNative": 3,
+   "betweenJava": 0,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.3317,
+   "msPerTickAll": 0.3317,
+   "allocMB": 52.64
+  },
+  {
+   "phase": "idle or other",
+   "tickJava": 0,
+   "tickNative": 0,
+   "betweenJava": 14,
+   "betweenNative": 0,
+   "msPerTickInTick": 0.0,
+   "msPerTickAll": 0.0233,
+   "allocMB": 0.0
+  }
+ ],
+ "load": {
+  "msPerTickInTick": 0.0433,
+  "msPerTickAll": 0.05
+ },
+ "save": {
+  "msPerTickInTick": 1.4267,
+  "msPerTickAll": 1.4317
+ },
+ "autosave": {
+  "msPerTickInTick": 1.425,
+  "msPerTickAll": 1.43
+ },
+ "anchors": {
+  "SerializableChunkData.copyOf": {
+   "samples": 647,
+   "callees": [
+    {
+     "method": "LevelChunkSection.copy",
+     "samples": 344
+    },
+    {
+     "method": "LightEngine.getDataLayerData",
+     "samples": 80
+    },
+    {
+     "method": "LevelChunk.getTicksForSerialization",
+     "samples": 53
+    },
+    {
+     "method": "SerializableChunkData.packStructureData",
+     "samples": 40
+    },
+    {
+     "method": "LevelChunk.getBlockEntityNbtForSaving",
+     "samples": 34
+    },
+    {
+     "method": "ReferencePipeline.toArray",
+     "samples": 22
+    },
+    {
+     "method": "DataLayer.copy",
+     "samples": 18
+    },
+    {
+     "method": "Collections$UnmodifiableCollection$1.hasNext",
+     "samples": 18
+    },
+    {
+     "method": "ChunkAccess.getBlockEntitiesPos",
+     "samples": 13
+    },
+    {
+     "method": "LevelLightEngine.getMaxLightSection",
+     "samples": 6
+    },
+    {
+     "method": "Arrays.stream",
+     "samples": 3
+    },
+    {
+     "method": "ArrayList.add",
+     "samples": 3
+    },
+    {
+     "method": "ChunkAccess.getAllStarts",
+     "samples": 3
+    },
+    {
+     "method": "DataLayer.isEmpty",
+     "samples": 2
+    },
+    {
+     "method": "LevelHeightAccessor.getMinSectionY",
+     "samples": 2
+    }
+   ],
+   "callees2": [
+    {
+     "path": "LevelChunkSection.copy > LevelChunkSection.<init>",
+     "samples": 343
+    },
+    {
+     "path": "LightEngine.getDataLayerData > LayerLightSectionStorage.getDataLayerData",
+     "samples": 80
+    },
+    {
+     "path": "LevelChunk.getTicksForSerialization > LevelChunkTicks.pack",
+     "samples": 53
+    },
+    {
+     "path": "LevelChunk.getBlockEntityNbtForSaving > BlockEntity.saveWithFullMetadata",
+     "samples": 32
+    },
+    {
+     "path": "SerializableChunkData.packStructureData > StructureStart.createTag",
+     "samples": 29
+    },
+    {
+     "path": "ReferencePipeline.toArray > AbstractPipeline.evaluateToArrayNode",
+     "samples": 22
+    },
+    {
+     "path": "DataLayer.copy > DataLayer.<init>",
+     "samples": 17
+    },
+    {
+     "path": "ChunkAccess.getBlockEntitiesPos > AbstractCollection.addAll",
+     "samples": 8
+    },
+    {
+     "path": "LevelLightEngine.getMaxLightSection > LevelLightEngine.getLightSectionCount",
+     "samples": 6
+    },
+    {
+     "path": "ChunkAccess.getBlockEntitiesPos > Sets.newHashSet",
+     "samples": 5
+    },
+    {
+     "path": "SerializableChunkData.packStructureData > RegistryAccess.lookupOrThrow",
+     "samples": 3
+    },
+    {
+     "path": "Arrays.stream > Arrays.stream",
+     "samples": 3
+    },
+    {
+     "path": "ArrayList.add > ArrayList.add",
+     "samples": 3
+    },
+    {
+     "path": "SerializableChunkData.packStructureData > CompoundTag.put",
+     "samples": 3
+    },
+    {
+     "path": "ChunkAccess.getAllStarts > Collections.unmodifiableMap",
+     "samples": 3
+    },
+    {
+     "path": "LevelChunk.getBlockEntityNbtForSaving > LevelChunk.getBlockEntity",
+     "samples": 2
+    },
+    {
+     "path": "TagValueOutput.createWithContext > HolderLookup$Provider.createSerializationContext",
+     "samples": 1
+    },
+    {
+     "path": "EnumMap.<init> > EnumMap.getKeyUniverse",
+     "samples": 1
+    },
+    {
+     "path": "SerializableChunkData.packStructureData > Identifier.toString",
+     "samples": 1
+    },
+    {
+     "path": "LevelHeightAccessor.getMinSectionY > ChunkAccess.getMinY",
+     "samples": 1
+    }
+   ]
+  },
+  "ChunkMap.save": {
+   "samples": 658,
+   "callees": [
+    {
+     "method": "SerializableChunkData.copyOf",
+     "samples": 647
+    },
+    {
+     "method": "CompletableFuture.supplyAsync",
+     "samples": 5
+    },
+    {
+     "method": "SimpleRegionStorage.write",
+     "samples": 4
+    },
+    {
+     "method": "CompletableFuture.handle",
+     "samples": 1
+    }
+   ],
+   "callees2": [
+    {
+     "path": "SerializableChunkData.copyOf > LevelChunkSection.copy",
+     "samples": 344
+    },
+    {
+     "path": "SerializableChunkData.copyOf > LightEngine.getDataLayerData",
+     "samples": 80
+    },
+    {
+     "path": "SerializableChunkData.copyOf > LevelChunk.getTicksForSerialization",
+     "samples": 53
+    },
+    {
+     "path": "SerializableChunkData.copyOf > SerializableChunkData.packStructureData",
+     "samples": 40
+    },
+    {
+     "path": "SerializableChunkData.copyOf > LevelChunk.getBlockEntityNbtForSaving",
+     "samples": 34
+    },
+    {
+     "path": "SerializableChunkData.copyOf > ReferencePipeline.toArray",
+     "samples": 22
+    },
+    {
+     "path": "SerializableChunkData.copyOf > DataLayer.copy",
+     "samples": 18
+    },
+    {
+     "path": "SerializableChunkData.copyOf > Collections$UnmodifiableCollection$1.hasNext",
+     "samples": 18
+    },
+    {
+     "path": "SerializableChunkData.copyOf > ChunkAccess.getBlockEntitiesPos",
+     "samples": 13
+    },
+    {
+     "path": "SerializableChunkData.copyOf > LevelLightEngine.getMaxLightSection",
+     "samples": 6
+    },
+    {
+     "path": "CompletableFuture.supplyAsync > CompletableFuture.asyncSupplyStage",
+     "samples": 5
+    },
+    {
+     "path": "SimpleRegionStorage.write > IOWorker.store",
+     "samples": 4
+    },
+    {
+     "path": "SerializableChunkData.copyOf > Arrays.stream",
+     "samples": 3
+    },
+    {
+     "path": "SerializableChunkData.copyOf > ArrayList.add",
+     "samples": 3
+    },
+    {
+     "path": "SerializableChunkData.copyOf > ChunkAccess.getAllStarts",
+     "samples": 3
+    },
+    {
+     "path": "SerializableChunkData.copyOf > DataLayer.isEmpty",
+     "samples": 2
+    },
+    {
+     "path": "SerializableChunkData.copyOf > LevelHeightAccessor.getMinSectionY",
+     "samples": 2
+    },
+    {
+     "path": "SerializableChunkData.copyOf > TagValueOutput.createWithContext",
+     "samples": 1
+    },
+    {
+     "path": "CompletableFuture.handle > CompletableFuture.uniHandleStage",
+     "samples": 1
+    },
+    {
+     "path": "SerializableChunkData.copyOf > EnumMap.<init>",
+     "samples": 1
+    }
+   ]
+  },
+  "ChunkMap.processUnloads": {
+   "samples": 19,
+   "callees": [
+    {
+     "method": "ConcurrentLinkedQueue.size",
+     "samples": 7
+    },
+    {
+     "method": "ChunkMap.scheduleUnload",
+     "samples": 4
+    },
+    {
+     "method": "CompletableFuture$Completion.run",
+     "samples": 3
+    },
+    {
+     "method": "LongOpenHashSet$SetIterator.remove",
+     "samples": 2
+    },
+    {
+     "method": "LongOpenHashSet.iterator",
+     "samples": 1
+    },
+    {
+     "method": "LongOpenHashSet$SetIterator.nextLong",
+     "samples": 1
+    }
+   ],
+   "callees2": [
+    {
+     "path": "CompletableFuture$Completion.run > CompletableFuture$UniRun.tryFire",
+     "samples": 3
+    },
+    {
+     "path": "ChunkMap.scheduleUnload > MethodHandleNatives.linkCallSite",
+     "samples": 2
+    },
+    {
+     "path": "ChunkMap.scheduleUnload > CompletableFuture.thenRunAsync",
+     "samples": 2
+    },
+    {
+     "path": "LongOpenHashSet$SetIterator.remove > LongOpenHashSet$SetIterator.shiftKeys",
+     "samples": 2
+    },
+    {
+     "path": "LongOpenHashSet.iterator > LongOpenHashSet$SetIterator.<init>",
+     "samples": 1
+    }
+   ]
+  },
+  "ChunkMap.saveAllChunks": {
+   "samples": 682,
+   "callees": [
+    {
+     "method": "ChunkMap.saveChunkIfNeeded",
+     "samples": 674
+    }
+   ],
+   "callees2": [
+    {
+     "path": "ChunkMap.saveChunkIfNeeded > ChunkMap.save",
+     "samples": 658
+    },
+    {
+     "path": "ChunkMap.saveChunkIfNeeded > GenerationChunkHolder.getLatestChunk",
+     "samples": 5
+    },
+    {
+     "path": "ChunkMap.saveChunkIfNeeded > Long2LongOpenHashMap.getOrDefault",
+     "samples": 2
+    }
+   ]
+  },
+  "MinecraftServer.saveEverything": {
+   "samples": 858,
+   "callees": [
+    {
+     "method": "DedicatedServer.saveAllChunks",
+     "samples": 850
+    },
+    {
+     "method": "MinecraftServer.warnOnLowDiskSpace",
+     "samples": 8
+    }
+   ],
+   "callees2": [
+    {
+     "path": "DedicatedServer.saveAllChunks > MinecraftServer.saveAllChunks",
+     "samples": 849
+    },
+    {
+     "path": "MinecraftServer.warnOnLowDiskSpace > LevelStorageSource$LevelStorageAccess.checkForLowDiskSpace",
+     "samples": 8
+    },
+    {
+     "path": "DedicatedServer.saveAllChunks > NotificationManager.serverSaveCompleted",
+     "samples": 1
+    }
+   ]
+  },
+  "ServerLevel.save": {
+   "samples": 743,
+   "callees": [
+    {
+     "method": "ServerChunkCache.save",
+     "samples": 682
+    },
+    {
+     "method": "PersistentEntitySectionManager.autoSave",
+     "samples": 44
+    },
+    {
+     "method": "ServerLevel.saveLevelData",
+     "samples": 17
+    }
+   ],
+   "callees2": [
+    {
+     "path": "ServerChunkCache.save > ChunkMap.saveAllChunks",
+     "samples": 682
+    },
+    {
+     "path": "PersistentEntitySectionManager.autoSave > AbstractLongCollection.forEach",
+     "samples": 38
+    },
+    {
+     "path": "ServerLevel.saveLevelData > SavedDataStorage.scheduleSave",
+     "samples": 17
+    },
+    {
+     "path": "PersistentEntitySectionManager.autoSave > PersistentEntitySectionManager.getAllChunksToSave",
+     "samples": 5
+    },
+    {
+     "path": "PersistentEntitySectionManager.autoSave > DirectMethodHandle.allocateInstance",
+     "samples": 1
+    }
+   ]
+  },
+  "SerializableChunkData.read": {
+   "samples": 12,
+   "callees": [
+    {
+     "method": "PoiManager.checkConsistencyWithBlocks",
+     "samples": 6
+    },
+    {
+     "method": "SerializableChunkData.unpackStructureReferences",
+     "samples": 2
+    },
+    {
+     "method": "SerializableChunkData.unpackStructureStart",
+     "samples": 1
+    },
+    {
+     "method": "LevelHeightAccessor.getSectionIndexFromSectionY",
+     "samples": 1
+    }
+   ],
+   "callees2": [
+    {
+     "path": "PoiManager.checkConsistencyWithBlocks > SectionStorage.getOrLoad",
+     "samples": 5
+    },
+    {
+     "path": "SerializableChunkData.unpackStructureReferences > CompoundTag.forEach",
+     "samples": 2
+    },
+    {
+     "path": "PoiManager.checkConsistencyWithBlocks > Util.ifElse",
+     "samples": 1
+    },
+    {
+     "path": "SerializableChunkData.unpackStructureStart > StructureStart.loadStaticStart",
+     "samples": 1
+    },
+    {
+     "path": "LevelHeightAccessor.getSectionIndexFromSectionY > LevelHeightAccessor.getMinSectionY",
+     "samples": 1
+    }
+   ]
+  },
+  "DistanceManager.runAllUpdates": {
+   "samples": 170,
+   "callees": [
+    {
+     "method": "LoadingChunkTracker.runDistanceUpdates",
+     "samples": 135
+    },
+    {
+     "method": "ChunkHolder.updateFutures",
+     "samples": 27
+    },
+    {
+     "method": "ReferenceOpenHashSet$SetIterator.next",
+     "samples": 2
+    },
+    {
+     "method": "DistanceManager$FixedPlayerDistanceChunkTracker.runAllUpdates",
+     "samples": 1
+    },
+    {
+     "method": "ReferenceOpenHashSet.clear",
+     "samples": 1
+    }
+   ],
+   "callees2": [
+    {
+     "path": "LoadingChunkTracker.runDistanceUpdates > DynamicGraphMinFixedPoint.runUpdates",
+     "samples": 135
+    },
+    {
+     "path": "ChunkHolder.updateFutures > ChunkMap.onLevelChange",
+     "samples": 13
+    },
+    {
+     "path": "ChunkHolder.updateFutures > ChunkMap.prepareAccessibleChunk",
+     "samples": 7
+    },
+    {
+     "path": "ChunkHolder.updateFutures > ChunkHolder.scheduleFullChunkPromotion",
+     "samples": 2
+    },
+    {
+     "path": "ChunkHolder.updateFutures > ChunkHolder.demoteFullChunk",
+     "samples": 2
+    },
+    {
+     "path": "ChunkHolder.updateFutures > DirectMethodHandle.allocateInstance",
+     "samples": 1
+    },
+    {
+     "path": "DistanceManager$FixedPlayerDistanceChunkTracker.runAllUpdates > DynamicGraphMinFixedPoint.runUpdates",
+     "samples": 1
+    },
+    {
+     "path": "ReferenceOpenHashSet.clear > Arrays.fill",
+     "samples": 1
+    }
+   ]
+  },
+  "LevelChunk.runPostLoad": {
+   "samples": 6,
+   "callees": [
+    {
+     "method": "SerializableChunkData.lambda$postLoadChunk$0",
+     "samples": 6
+    }
+   ],
+   "callees2": [
+    {
+     "path": "SerializableChunkData.lambda$postLoadChunk$0 > BlockEntity.loadStatic",
+     "samples": 6
+    }
+   ]
+  },
+  "PersistentEntitySectionManager.autoSave": {
+   "samples": 44,
+   "callees": [
+    {
+     "method": "AbstractLongCollection.forEach",
+     "samples": 38
+    },
+    {
+     "method": "PersistentEntitySectionManager.getAllChunksToSave",
+     "samples": 5
+    },
+    {
+     "method": "DirectMethodHandle.allocateInstance",
+     "samples": 1
+    }
+   ],
+   "callees2": [
+    {
+     "path": "AbstractLongCollection.forEach > LongIterable.forEach",
+     "samples": 38
+    },
+    {
+     "path": "PersistentEntitySectionManager.getAllChunksToSave > LongOpenHashSet.add",
+     "samples": 3
+    }
+   ]
+  }
+ },
+ "self": [
+  {
+   "method": "PalettedContainer$Data.copy",
+   "samples": 287
+  },
+  {
+   "method": "Thread.yield0",
+   "samples": 85
+  },
+  {
+   "method": "Long2ObjectLinkedOpenHashMap.get",
+   "samples": 76
+  },
+  {
+   "method": "Long2ObjectFunctions$SynchronizedFunction.get",
+   "samples": 45
+  },
+  {
+   "method": "ServerChunkCache.getChunk",
+   "samples": 44
+  },
+  {
+   "method": "UnixFileDispatcherImpl.write0",
+   "samples": 40
+  },
+  {
+   "method": "Long2ObjectOpenHashMap.get",
+   "samples": 35
+  },
+  {
+   "method": "PalettedContainer.copy",
+   "samples": 32
+  },
+  {
+   "method": "Comparator.lambda$comparingLong$6043328a$1",
+   "samples": 28
+  },
+  {
+   "method": "DataLayer.<init>",
+   "samples": 17
+  },
+  {
+   "method": "Collections$UnmodifiableCollection$1.hasNext",
+   "samples": 17
+  },
+  {
+   "method": "HashMap.putVal",
+   "samples": 15
+  },
+  {
+   "method": "PalettedContainer.<init>",
+   "samples": 13
+  },
+  {
+   "method": "Long2ByteOpenHashMap.find",
+   "samples": 13
+  },
+  {
+   "method": "LongOpenHashSet.contains",
+   "samples": 12
+  },
+  {
+   "method": "DirectMethodHandle.allocateInstance",
+   "samples": 11
+  },
+  {
+   "method": "ConcurrentLinkedQueue.offer",
+   "samples": 11
+  },
+  {
+   "method": "Deflater.init",
+   "samples": 11
+  },
+  {
+   "method": "LevelChunkTicks.pack",
+   "samples": 10
+  },
+  {
+   "method": "UnixNativeDispatcher.unlink0",
+   "samples": 10
+  },
+  {
+   "method": "Long2ByteOpenHashMap.get",
+   "samples": 9
+  },
+  {
+   "method": "ChunkMap.saveChunkIfNeeded",
+   "samples": 9
+  },
+  {
+   "method": "LongLinkedOpenHashSet.rehash",
+   "samples": 9
+  },
+  {
+   "method": "ChunkMap.saveAllChunks",
+   "samples": 8
+  },
+  {
+   "method": "ShortArrayList.copyArrayFromSafe",
+   "samples": 8
+  },
+  {
+   "method": "Long2ObjectOpenHashMap.getOrDefault",
+   "samples": 8
+  },
+  {
+   "method": "ConcurrentLinkedQueue.size",
+   "samples": 7
+  },
+  {
+   "method": "Arrays.copyOf",
+   "samples": 6
+  },
+  {
+   "method": "LongLinkedOpenHashSet.add",
+   "samples": 6
+  },
+  {
+   "method": "CompletableFuture.reportJoin",
+   "samples": 5
+  },
+  {
+   "method": "Object.clone",
+   "samples": 5
+  },
+  {
+   "method": "EnvironmentAttributeSystem$ValueSampler.computeValuePositional",
+   "samples": 5
+  },
+  {
+   "method": "DelegatingOps.empty",
+   "samples": 5
+  },
+  {
+   "method": "StreamOpFlag.fromCharacteristics",
+   "samples": 5
+  },
+  {
+   "method": "TicketStorage.addTicket",
+   "samples": 5
+  },
+  {
+   "method": "ChunkMap.promoteChunkMap",
+   "samples": 5
+  },
+  {
+   "method": "TicketStorage.getLowestTicket",
+   "samples": 5
+  },
+  {
+   "method": "ForkJoinPool$WorkQueue.growArray",
+   "samples": 5
+  },
+  {
+   "method": "DynamicGraphMinFixedPoint.runUpdates",
+   "samples": 4
+  },
+  {
+   "method": "CompletableFuture.getNow",
+   "samples": 4
+  },
+  {
+   "method": "TicketStorage.removeTicketIf",
+   "samples": 4
+  },
+  {
+   "method": "GenerationChunkHolder.getChunkIfPresentUnchecked",
+   "samples": 4
+  },
+  {
+   "method": "ServerChunkCache.tickChunks",
+   "samples": 4
+  },
+  {
+   "method": "LevelHeightAccessor.getSectionsCount",
+   "samples": 4
+  },
+  {
+   "method": "ReferencePipeline$3$1.accept",
+   "samples": 4
+  },
+  {
+   "method": "Long2ObjectOpenHashMap$MapIterator.nextEntry",
+   "samples": 4
+  },
+  {
+   "method": "NbtOps.convertTo",
+   "samples": 4
+  },
+  {
+   "method": "ArrayList.<init>",
+   "samples": 4
+  },
+  {
+   "method": "ChunkMap.onLevelChange",
+   "samples": 4
+  },
+  {
+   "method": "DistanceManager.runAllUpdates",
+   "samples": 4
+  },
+  {
+   "method": "ChunkTracker.checkNeighborsAfterUpdate",
+   "samples": 3
+  },
+  {
+   "method": "LongLinkedOpenHashSet.shiftKeys",
+   "samples": 3
+  },
+  {
+   "method": "ZipFile$Source.getEntryPos",
+   "samples": 3
+  },
+  {
+   "method": "NaturalSpawner.createState",
+   "samples": 3
+  },
+  {
+   "method": "HolderLookup$Provider.createSerializationContext",
+   "samples": 3
+  },
+  {
+   "method": "UnixNativeDispatcher.open0",
+   "samples": 3
+  },
+  {
+   "method": "ChunkPos.pack",
+   "samples": 3
+  },
+  {
+   "method": "Nodes$ArrayNode.<init>",
+   "samples": 3
+  },
+  {
+   "method": "String.length",
+   "samples": 3
+  },
+  {
+   "method": "ArrayList.grow",
+   "samples": 3
+  }
+ ],
+ "inclusive": [
+  {
+   "method": "MinecraftServer.runServer",
+   "samples": 1328
+  },
+  {
+   "method": "MinecraftServer.lambda$spin$0",
+   "samples": 1325
+  },
+  {
+   "method": "DedicatedServer.tickServer",
+   "samples": 1321
+  },
+  {
+   "method": "MinecraftServer.tickServer",
+   "samples": 1321
+  },
+  {
+   "method": "MinecraftServer.processPacketsAndTick",
+   "samples": 1321
+  },
+  {
+   "method": "Thread.run",
+   "samples": 1321
+  },
+  {
+   "method": "CiChunks.startTick",
+   "samples": 1091
+  },
+  {
+   "method": "Harness.startTick",
+   "samples": 1091
+  },
+  {
+   "method": "ServerTickEvents.lambda$static$1",
+   "samples": 1090
+  },
+  {
+   "method": "SaveAllCommand.lambda$register$0",
+   "samples": 858
+  },
+  {
+   "method": "MinecraftServer.saveEverything",
+   "samples": 858
+  },
+  {
+   "method": "ContextChain.runExecutable$mixinextras$wrapped$10",
+   "samples": 858
+  },
+  {
+   "method": "SaveAllCommand.saveAll",
+   "samples": 858
+  },
+  {
+   "method": "ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11",
+   "samples": 858
+  },
+  {
+   "method": "CommandDispatcher.execute",
+   "samples": 857
+  },
+  {
+   "method": "ContextChain.executeAll",
+   "samples": 857
+  },
+  {
+   "method": "ContextChain.runExecutable",
+   "samples": 857
+  },
+  {
+   "method": "Harness.command",
+   "samples": 856
+  },
+  {
+   "method": "DedicatedServer.saveAllChunks",
+   "samples": 850
+  },
+  {
+   "method": "MinecraftServer.saveAllChunks",
+   "samples": 849
+  },
+  {
+   "method": "ServerLevel.save",
+   "samples": 743
+  },
+  {
+   "method": "ServerChunkCache.save",
+   "samples": 682
+  },
+  {
+   "method": "ChunkMap.saveAllChunks",
+   "samples": 682
+  },
+  {
+   "method": "ChunkMap.saveChunkIfNeeded",
+   "samples": 674
+  },
+  {
+   "method": "ChunkMap.save",
+   "samples": 658
+  },
+  {
+   "method": "SerializableChunkData.copyOf",
+   "samples": 647
+  },
+  {
+   "method": "LevelChunkSection.copy",
+   "samples": 344
+  },
+  {
+   "method": "LevelChunkSection.<init>",
+   "samples": 343
+  },
+  {
+   "method": "PalettedContainer.copy",
+   "samples": 343
+  },
+  {
+   "method": "PalettedContainer.<init>",
+   "samples": 311
+  },
+  {
+   "method": "PalettedContainer$Data.copy",
+   "samples": 298
+  },
+  {
+   "method": "MinecraftServer.tickChildren",
+   "samples": 232
+  },
+  {
+   "method": "ServerLevel.tick",
+   "samples": 232
+  },
+  {
+   "method": "Level.getChunk",
+   "samples": 231
+  },
+  {
+   "method": "ServerChunkCache.getChunk",
+   "samples": 231
+  },
+  {
+   "method": "ServerChunkCache.tick",
+   "samples": 229
+  },
+  {
+   "method": "LevelReader.getChunk",
+   "samples": 229
+  },
+  {
+   "method": "Level.getBlockState",
+   "samples": 228
+  },
+  {
+   "method": "LevelWriter.setBlock",
+   "samples": 186
+  },
+  {
+   "method": "Level.setBlock",
+   "samples": 186
+  },
+  {
+   "method": "CollectingNeighborUpdater.runUpdates",
+   "samples": 179
+  },
+  {
+   "method": "BlockBehaviour$BlockStateBase.updateNeighbourShapes",
+   "samples": 179
+  },
+  {
+   "method": "CollectingNeighborUpdater.shapeUpdate",
+   "samples": 179
+  },
+  {
+   "method": "CollectingNeighborUpdater.addAndRun",
+   "samples": 179
+  },
+  {
+   "method": "CollectingNeighborUpdater$ShapeUpdate.runNext",
+   "samples": 179
+  },
+  {
+   "method": "NeighborUpdater.executeShapeUpdate",
+   "samples": 179
+  },
+  {
+   "method": "Level.neighborShapeChanged",
+   "samples": 179
+  },
+  {
+   "method": "ServerChunkCache.runDistanceManagerUpdates",
+   "samples": 177
+  },
+  {
+   "method": "DistanceManager.runAllUpdates",
+   "samples": 170
+  },
+  {
+   "method": "DynamicGraphMinFixedPoint.runUpdates",
+   "samples": 136
+  },
+  {
+   "method": "LoadingChunkTracker.runDistanceUpdates",
+   "samples": 135
+  },
+  {
+   "method": "BlockableEventLoop.managedBlock",
+   "samples": 112
+  },
+  {
+   "method": "ChunkTracker.checkNeighborsAfterUpdate",
+   "samples": 108
+  },
+  {
+   "method": "DynamicGraphMinFixedPoint.checkNeighbor",
+   "samples": 105
+  },
+  {
+   "method": "DynamicGraphMinFixedPoint.checkEdge",
+   "samples": 99
+  },
+  {
+   "method": "BlockableEventLoop.waitForTasks",
+   "samples": 86
+  },
+  {
+   "method": "LevelStorageSource$LevelStorageAccess.saveDataTag",
+   "samples": 86
+  },
+  {
+   "method": "Thread.yield",
+   "samples": 85
+  },
+  {
+   "method": "Thread.yield0",
+   "samples": 85
+  },
+  {
+   "method": "LoadingChunkTracker.getLevel",
+   "samples": 85
+  },
+  {
+   "method": "LightEngine.getDataLayerData",
+   "samples": 80
+  },
+  {
+   "method": "LayerLightSectionStorage.getDataLayerData",
+   "samples": 80
+  },
+  {
+   "method": "LevelStorageSource$LevelStorageAccess.saveLevelData",
+   "samples": 77
+  },
+  {
+   "method": "Long2ObjectLinkedOpenHashMap.get",
+   "samples": 76
+  },
+  {
+   "method": "ChunkTracker.getComputedLevel",
+   "samples": 75
+  },
+  {
+   "method": "ChunkMap.getUpdatingChunkIfPresent",
+   "samples": 74
+  },
+  {
+   "method": "ChunkMap$DistanceManager.getChunk",
+   "samples": 73
+  },
+  {
+   "method": "Encoder.encodeStart",
+   "samples": 70
+  },
+  {
+   "method": "ServerChunkCache.getChunkFutureMainThread",
+   "samples": 65
+  },
+  {
+   "method": "NbtIo.writeCompressed",
+   "samples": 58
+  },
+  {
+   "method": "Long2ObjectFunctions$SynchronizedFunction.get",
+   "samples": 53
+  },
+  {
+   "method": "LevelChunkTicks.pack",
+   "samples": 53
+  },
+  {
+   "method": "LevelChunk.getTicksForSerialization",
+   "samples": 53
+  },
+  {
+   "method": "ServerChunkCache.tickChunks",
+   "samples": 50
+  },
+  {
+   "method": "AbstractPipeline.evaluate",
+   "samples": 50
+  },
+  {
+   "method": "Codec$2.encode",
+   "samples": 44
+  },
+  {
+   "method": "PersistentEntitySectionManager.autoSave",
+   "samples": 44
+  },
+  {
+   "method": "FilterOutputStream.close",
+   "samples": 43
+  },
+  {
+   "method": "FileChannelImpl.implWrite",
+   "samples": 41
+  },
+  {
+   "method": "ChannelOutputStream.writeFully",
+   "samples": 41
+  },
+  {
+   "method": "BufferedOutputStream.flushBuffer",
+   "samples": 41
+  },
+  {
+   "method": "ChannelOutputStream.write",
+   "samples": 41
+  },
+  {
+   "method": "FileChannelImpl.traceImplWrite",
+   "samples": 41
+  },
+  {
+   "method": "BufferedOutputStream.flush",
+   "samples": 41
+  },
+  {
+   "method": "IOUtil.write",
+   "samples": 41
+  },
+  {
+   "method": "FileChannelImpl.write",
+   "samples": 41
+  },
+  {
+   "method": "SerializableChunkData.packStructureData",
+   "samples": 40
+  },
+  {
+   "method": "UnixFileDispatcherImpl.write",
+   "samples": 40
+  },
+  {
+   "method": "IOUtil.writeFromNativeBuffer",
+   "samples": 40
+  },
+  {
+   "method": "UnixFileDispatcherImpl.write0",
+   "samples": 40
+  },
+  {
+   "method": "TagValueOutput.store",
+   "samples": 38
+  },
+  {
+   "method": "Encoder$1.encode",
+   "samples": 38
+  },
+  {
+   "method": "AbstractLongCollection.forEach",
+   "samples": 38
+  },
+  {
+   "method": "LongIterable.forEach",
+   "samples": 38
+  },
+  {
+   "method": "LongOpenHashSet.forEach",
+   "samples": 37
+  },
+  {
+   "method": "PersistentEntitySectionManager.lambda$autoSave$0",
+   "samples": 37
+  },
+  {
+   "method": "PersistentEntitySectionManager.storeChunkSections",
+   "samples": 37
+  },
+  {
+   "method": "SavedDataStorage.scheduleSave",
+   "samples": 36
+  },
+  {
+   "method": "Long2ObjectOpenHashMap.get",
+   "samples": 35
+  },
+  {
+   "method": "LevelChunk.getBlockEntityNbtForSaving",
+   "samples": 34
+  },
+  {
+   "method": "RecordCodecBuilder$2.encode",
+   "samples": 33
+  },
+  {
+   "method": "MapCodec$MapCodecCodec.encode",
+   "samples": 33
+  },
+  {
+   "method": "AbstractPipeline.evaluateToArrayNode",
+   "samples": 33
+  },
+  {
+   "method": "AbstractPipeline.wrapAndCopyInto",
+   "samples": 33
+  },
+  {
+   "method": "NaturalSpawner.createState",
+   "samples": 32
+  },
+  {
+   "method": "BlockEntity.saveWithFullMetadata",
+   "samples": 32
+  },
+  {
+   "method": "AbstractPipeline.copyInto",
+   "samples": 32
+  },
+  {
+   "method": "ServerChunkCache$MainThreadExecutor.pollTask",
+   "samples": 32
+  },
+  {
+   "method": "Arrays.sort",
+   "samples": 32
+  },
+  {
+   "method": "ArrayList.sortRange",
+   "samples": 32
+  },
+  {
+   "method": "ArrayList.sort",
+   "samples": 32
+  },
+  {
+   "method": "TimSort.sort",
+   "samples": 31
+  },
+  {
+   "method": "BlockableEventLoop.pollTask",
+   "samples": 29
+  },
+  {
+   "method": "BlockableEventLoop.doRunTask",
+   "samples": 29
+  },
+  {
+   "method": "StructureStart.createTag",
+   "samples": 29
+  },
+  {
+   "method": "BlockEntity.saveWithoutMetadata",
+   "samples": 28
+  },
+  {
+   "method": "ReferencePipeline.toArray",
+   "samples": 28
+  },
+  {
+   "method": "ServerChunkCache$MainThreadExecutor.doRunTask",
+   "samples": 28
+  },
+  {
+   "method": "HashMap.forEach",
+   "samples": 28
+  },
+  {
+   "method": "SavedDataStorage.collectDirtyTagsToSave",
+   "samples": 28
+  },
+  {
+   "method": "Comparator.lambda$comparingLong$6043328a$1",
+   "samples": 28
+  },
+  {
+   "method": "TimSort.countRunAndMakeAscending",
+   "samples": 28
+  },
+  {
+   "method": "ChunkHolder.updateFutures",
+   "samples": 27
+  },
+  {
+   "method": "MapCodec$2.encode",
+   "samples": 27
+  },
+  {
+   "method": "PiecesContainer.save",
+   "samples": 27
+  },
+  {
+   "method": "StructurePiece.createTag",
+   "samples": 26
+  },
+  {
+   "method": "TicketStorage.purgeStaleTickets",
+   "samples": 25
+  },
+  {
+   "method": "LayerLightSectionStorage.getDataLayer",
+   "samples": 25
+  },
+  {
+   "method": "DataLayerStorageMap.getLayer",
+   "samples": 25
+  },
+  {
+   "method": "ServerChunkCache.getFullChunk",
+   "samples": 25
+  },
+  {
+   "method": "TicketStorage.removeTicketIf",
+   "samples": 24
+  },
+  {
+   "method": "ArrayList$ArrayListSpliterator.forEachRemaining",
+   "samples": 24
+  },
+  {
+   "method": "EntityStorage.storeEntities",
+   "samples": 24
+  },
+  {
+   "method": "Optional.ifPresent",
+   "samples": 24
+  },
+  {
+   "method": "SavedDataStorage.lambda$collectDirtyTagsToSave$0",
+   "samples": 24
+  },
+  {
+   "method": "ChunkMap.tick",
+   "samples": 23
+  },
+  {
+   "method": "RecordCodecBuilder$Instance$6.encode",
+   "samples": 23
+  },
+  {
+   "method": "Entity.save",
+   "samples": 23
+  },
+  {
+   "method": "ReferencePipeline$Head.forEach",
+   "samples": 23
+  },
+  {
+   "method": "Entity.saveAsPassenger",
+   "samples": 23
+  },
+  {
+   "method": "Entity.saveWithoutId",
+   "samples": 23
+  },
+  {
+   "method": "EntityStorage.lambda$storeEntities$0",
+   "samples": 23
+  },
+  {
+   "method": "ChunkResult$Success.ifSuccess",
+   "samples": 23
+  },
+  {
+   "method": "DeflaterOutputStream.close",
+   "samples": 22
+  },
+  {
+   "method": "DataOutputStream.flush",
+   "samples": 21
+  },
+  {
+   "method": "DeflaterOutputStream.flush",
+   "samples": 21
+  },
+  {
+   "method": "SavedDataStorage.lambda$collectDirtyTagsToSave$1",
+   "samples": 20
+  },
+  {
+   "method": "CompletableFuture$Completion.run",
+   "samples": 20
+  },
+  {
+   "method": "NaturalSpawner.lambda$createState$0",
+   "samples": 20
+  },
+  {
+   "method": "ChunkMap.processUnloads",
+   "samples": 19
+  }
+ ],
+ "threads": [
+  {
+   "thread": "Worker-Main",
+   "samples": 5014
+  },
+  {
+   "thread": "Netty Epoll IO ",
+   "samples": 4742
+  },
+  {
+   "thread": "Server thread",
+   "samples": 1547
+  },
+  {
+   "thread": "IO-Worker",
+   "samples": 853
+  },
+  {
+   "thread": "Keep-Alive-Timer",
+   "samples": 1
+  },
+  {
+   "thread": "JFR Periodic Tasks",
+   "samples": 1
+  }
+ ]
+}

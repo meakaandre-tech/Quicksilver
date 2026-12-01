@@ -1,0 +1,46 @@
+perf suite=core
+86f16178a3cecc887a85a4cfe9a79d92fa7341d8f39b5951a4d6ad800ab657a6  core/fabric-api.jar
+pack lock: set core matches ci/pack-lock.txt
+fabric server 26.3, loader 0.19.5, fabric api 0.161.0+26.3 in /home/runner/work/Quicksilver/Quicksilver/srv
+4
+model name	: AMD EPYC 7763 64-Core Processor
+openjdk version "25.0.5.1" 2026-11-17 LTS
+== scene random (scripted-run-core-random.txt, 24000 ticks sprinting, keep: -)
+random vanilla r1: mspt avg/p50/p99 0.189 0.076 1.053 steady -  (42 s)
+random quicksilver r1: mspt avg/p50/p99 0.187 0.074 1.027 steady -  (31 s)
+random quicksilver r2: mspt avg/p50/p99 0.184 0.102 1.039 steady -  (32 s)
+random vanilla r2: mspt avg/p50/p99 0.184 0.076 1.13 steady -  (31 s)
+random vanilla r3: mspt avg/p50/p99 0.183 0.094 1.066 steady -  (30 s)
+random quicksilver r3: mspt avg/p50/p99 0.182 0.077 0.988 steady -  (31 s)
+random quicksilver r4: mspt avg/p50/p99 0.182 0.07 1.062 steady -  (32 s)
+random vanilla r4: mspt avg/p50/p99 0.187 0.11 1.048 steady -  (31 s)
+random vanilla r5: mspt avg/p50/p99 0.195 0.077 1.117 steady -  (31 s)
+random quicksilver r5: mspt avg/p50/p99 0.191 0.07 1.154 steady -  (32 s)
+random quicksilver r6: mspt avg/p50/p99 0.189 0.075 1.014 steady -  (32 s)
+random vanilla r6: mspt avg/p50/p99 0.2 0.086 1.168 steady -  (31 s)
+random vanilla r7: mspt avg/p50/p99 0.189 0.074 1.064 steady -  (30 s)
+random quicksilver r7: mspt avg/p50/p99 0.184 0.069 1.059 steady -  (32 s)
+random quicksilver r8: mspt avg/p50/p99 0.193 0.072 1.239 steady -  (34 s)
+/tmp/sout/core-perf/random/quicksilver8/rec.jfr: 3733 server-thread samples while ticking
+random vanilla r8: mspt avg/p50/p99 0.198 0.089 1.145 steady -  (33 s)
+/tmp/sout/core-perf/random/vanilla8/rec.jfr: 3889 server-thread samples while ticking
+== scene run (scripted-run-core.txt, 4800 ticks sprinting, keep: -)
+run vanilla r1: mspt avg/p50/p99 0.771 0.518 4.2 steady -  (29 s)
+run quicksilver r1: mspt avg/p50/p99 0.698 0.452 4.072 steady -  (30 s)
+run quicksilver r2: mspt avg/p50/p99 0.758 0.528 4.059 steady -  (31 s)
+run vanilla r2: mspt avg/p50/p99 0.757 0.506 4.216 steady -  (29 s)
+run vanilla r3: mspt avg/p50/p99 0.766 0.53 3.911 steady -  (29 s)
+run quicksilver r3: mspt avg/p50/p99 0.746 0.493 4.037 steady -  (30 s)
+run quicksilver r4: mspt avg/p50/p99 0.772 0.527 3.92 steady -  (30 s)
+run vanilla r4: mspt avg/p50/p99 0.776 0.508 4.197 steady -  (30 s)
+run vanilla r5: mspt avg/p50/p99 0.68 0.425 4.202 steady -  (29 s)
+run quicksilver r5: mspt avg/p50/p99 0.737 0.503 3.957 steady -  (31 s)
+run quicksilver r6: mspt avg/p50/p99 0.715 0.441 3.941 steady -  (30 s)
+run vanilla r6: mspt avg/p50/p99 0.753 0.47 3.992 steady -  (30 s)
+run vanilla r7: mspt avg/p50/p99 0.75 0.482 4.466 steady -  (29 s)
+run quicksilver r7: mspt avg/p50/p99 0.762 0.506 3.863 steady -  (31 s)
+run quicksilver r8: mspt avg/p50/p99 0.8 0.519 4.382 steady -  (31 s)
+/tmp/sout/core-perf/run/quicksilver8/rec.jfr: 2762 server-thread samples while ticking
+run vanilla r8: mspt avg/p50/p99 0.749 0.457 4.912 steady -  (32 s)
+/tmp/sout/core-perf/run/vanilla8/rec.jfr: 2566 server-thread samples while ticking
+perf done
